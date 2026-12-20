@@ -198,8 +198,8 @@ function calendarBookings(k){
 function render(){
  staffLabel();refreshDirectory?.();
  let d=new Date(selected+'T12:00'),m=d.getMonth(),y=d.getFullYear(),g=$('calendar'),n=pending().length;
- $('mode').textContent=(cloud?'Team test · ':'Local test · ')+(admin?'Admin':'Staff')+(cloud?connection:admin?'':' · '+sample());
- $('note').textContent=cloud?'Shared test · '+user.name+' · Sample data only':'This device only · Use sample names. Switch test roles in More.';
+ $('mode').textContent=(admin?'Admin':'Staff')+(cloud?connection:' · Offline');
+ $('note').textContent='';$('note').hidden=true;
  $('month').textContent=d.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
  const news=admin?[]:unread();
  $('count').textContent=(admin?n:news.length)||'';
@@ -426,7 +426,7 @@ function showStaff(){
  }
  action(p,'Record existing leave',()=>book(true),'primary wide');
  action(p,'Team code',showCode,'wide');
- const stats=el('small','','stats'),search=field(p,manager?'Search staff':'Search samples','search','');
+ const stats=el('small','','stats'),search=field(p,'Search staff','search','');
  search.placeholder='Enter a name';
  const list=el('div','','members');
  p.append(stats,list);
@@ -435,13 +435,13 @@ function showStaff(){
   list.replaceChildren();
   const rows=[...offlineProfiles(),...team.filter(x=>x.role!=='deleted')];
   const waiting=rows.filter(x=>['pending','unregistered'].includes(x.role)).length;
-  stats.textContent=manager?waiting+' not joined · '+rows.filter(x=>x.role==='staff').length+' staff · '+rows.filter(x=>x.role==='admin').length+' admin':'Sample profiles only';
+  stats.textContent=manager?waiting+' not joined · '+rows.filter(x=>x.role==='staff').length+' staff · '+rows.filter(x=>x.role==='admin').length+' admin':'Local profiles';
   rows.sort((a,b)=>Number(b.role==='pending')-Number(a.role==='pending')||a.name.localeCompare(b.name));
   for(const x of rows){
    if(!x.name.toUpperCase().includes(search.value.trim().toUpperCase()))continue;
    const d=el('details','','member'),summary=el('summary',''),body=el('div','','memberBody');
    d.memberId=x.id;d.open=openIds.has(x.id);
-   const pending=x.role==='pending',label=({unregistered:'Not registered',pending:'Not joined',admin:'Admin',staff:'Active',sample:'Sample'})[x.role]||'Inactive';
+   const pending=x.role==='pending',label=({unregistered:'Not registered',pending:'Not joined',admin:'Admin',staff:'Active',sample:'Local'})[x.role]||'Inactive';
    summary.append(el('span',x.name.slice(0,2),'avatar'),el('b',staffLabelName(x),'flex'),el('span',label,'chip '+(pending?'Pending':x.role==='staff'?'Approved':'neutral')));
    d.append(summary,body);list.append(d);
    if(manager){
@@ -462,7 +462,7 @@ function showStaff(){
  refreshDirectory=()=>{if(modal.open&&search.isConnected)draw()};
 }
 $('staff').onclick=showStaff;
-$('mine').onclick=()=>{let p=open(cloud||!admin?'My Cuti':'Sample bookings');bookings.filter(own).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p','No bookings yet.'))};
+$('mine').onclick=()=>{let p=open('My Cuti');bookings.filter(own).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p','No bookings yet.'))};
 $('bell').onclick=inbox;$('book').onclick=book;
 $('close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target!==modal||!e.detail)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()};
 for(let [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{let d=new Date(selected+'T12:00');selected=key(new Date(d.getFullYear(),d.getMonth()+step,1));render()};
@@ -666,7 +666,7 @@ async function connect(account,name,code){
  });
  watch(sdk.query(sdk.collection(db,'bcLeave'),sdk.orderBy('created','desc')),s=>{
   connection=s.metadata.fromCache?' · Offline':' · Live';data=s.docs.map(d=>({...d.data(),id:d.id}));merge();
-  $('mode').textContent='Team test · '+(admin?'Admin':'Staff')+(s.metadata.fromCache?' · Offline':' · Live')
+  $('mode').textContent=(admin?'Admin':'Staff')+(s.metadata.fromCache?' · Offline':' · Live')
  });
  stops.push(sdk.onAuthStateChanged(auth,a=>{if(a?.uid!==uid)failed()}))
 }
