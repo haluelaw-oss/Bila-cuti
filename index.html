@@ -67,7 +67,10 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 #signin{margin-top:22px}
 #signin .primary{margin-top:18px}
 #frontError{color:#cc3c58;margin-top:10px}
-#totals{margin-bottom:12px}#totals button{border:none;flex:1;display:flex;justify-content:space-between;align-items:center;padding:10px 13px;font-size:13px;border-radius:14px}#totals b{font-size:18px}
+#totals{margin-bottom:12px;justify-content:center}#totals button{display:flex;align-items:center;gap:5px;padding:7px 12px;font-size:12px;border:0;border-radius:20px}
+.tag.leave{display:flex;align-items:center;justify-content:center;gap:2px;padding:0 1px}
+.leaveName{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mark{flex:none;display:inline-flex}.mark svg{width:12px;height:12px}#totals .mark svg{width:15px;height:15px}
 </style>
 <div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
 <main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div></section>
@@ -152,6 +155,12 @@ function inbox(){
  list.forEach(x=>card(p,x,true))
 }
 let connection='';
+function leaveMark(status){
+ const mark=el('span','','mark');
+ mark.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+ (status==='Pending'?'<circle cx="8" cy="8" r="6.5" fill="#ffedbe" stroke="#995500" stroke-width="1.6"/><path d="M8 4v4l3 1.5" stroke="#814100" stroke-width="1.8"/>':'<circle cx="8" cy="8" r="7.5" fill="#007453"/><path d="m4 8 2.7 2.7L12 5" stroke="white" stroke-width="2.1"/>')+'</svg>';
+ return mark
+}
 function calendarBookings(k){
  return bookings.filter(x=>['Pending','Approved'].includes(x.status)&&x.start<=k&&x.end>=k)
 }
@@ -170,12 +179,12 @@ function render(){
  const totals=$('totals');totals.replaceChildren();
  for(const status of ['Pending','Approved']){
   const rows=bookings.filter(x=>x.status===status&&x.start<=last&&x.end>=first).sort((a,b)=>a.start.localeCompare(b.start));
-  const btn=action(totals,icons[status]+' '+status,()=>{
+  const btn=action(totals,'',()=>{
    const p=open(status+' · '+$('month').textContent);
    if(!rows.length)p.append(el('p','No matching bookings this month.'));
    rows.forEach(x=>card(p,x,true))
   },status);
-  btn.append(el('b',String(rows.length)))
+  btn.append(leaveMark(status),el('span',status))
  }
  tasks();
  g.replaceChildren();'Mon Tue Wed Thu Fri Sat Sun'.split(' ').forEach(w=>g.append(el('div',w,'weekday')));
@@ -188,7 +197,12 @@ function render(){
   let list=calendarBookings(k);b.onclick=()=>{selected=k;render();dayView(k)};
   b.ariaLabel=fmt(k)+' '+list.map(x=>x.name+' '+x.status).join(', ');
   if(m===11&&j===25)b.append(el('span','Xmas','tag holiday'));
-  list.forEach(x=>b.append(el('span',x.name,'tag leave tone'+([...x.name].reduce((v,c)=>v+c.charCodeAt(0),0)%4))));
+  list.forEach(x=>{
+   const tag=el('span','','tag leave tone'+([...x.name].reduce((v,c)=>v+c.charCodeAt(0),0)%4));
+   tag.title=x.name+' · '+x.status;
+   tag.append(leaveMark(x.status),el('span',x.name,'leaveName'));
+   b.append(tag)
+  });
   g.append(b)
  }
 
