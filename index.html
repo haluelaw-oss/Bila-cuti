@@ -50,7 +50,8 @@ dialog p,#details>p{margin:12px 0;color:var(--muted)}label{display:block;margin:
 #notice:empty{display:none}
 </style>
 <header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
-<main><button id="notice"></button><section id="tasks" hidden></section><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><small style="text-align:center">Approved leave only</small></section>
+<main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><small style="text-align:center">Approved leave only</small></section>
+<section id="tasks" hidden></section>
 <small id="note"></small></div></main><nav><button id="home"><span></span>Calendar</button><button id="mine"><span></span>My Cuti</button><button id="book"><span></span>Book</button><button id="staff"><span></span>Staff</button><button id="more"><span></span>More</button></nav>
 <dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="body"></div><div role="alert" id="error"></div></dialog><div id="toast" role="status"></div>
 <script>
