@@ -34,9 +34,23 @@ dialog p,#details>p{margin:12px 0;color:var(--muted)}label{display:block;margin:
 #toast{position:fixed;bottom:102px;background:#14284b;color:white;border-radius:14px;left:50%;transform:translateX(-50%);padding:12px;width:max-content;max-width:92%;text-align:center;pointer-events:none}#toast:empty{display:none}
 #error{color:#df496a;margin-top:8px}svg{display:block;width:22px;height:22px}
 @media(min-width:790px){.layout{display:grid;grid-template-columns:1fr;gap:0;align-items:start}.day{min-height:94px}.tag{font-size:12px;line-height:19px}section{padding:18px}.weekday{font-size:13px}}
+#tasks{padding:12px 15px;border-left:5px solid #ffb733}
+#tasks h2{font-size:16px}
+#tasks .entry{padding-top:9px;margin-top:9px}
+#tasks .actions button{margin:0;padding:8px}
+#tasks .actions{margin-top:7px}
+#tasks .entry .chip.Pending{display:none}
+#tasks .entry+.entry{border-top-style:dashed}
+#tasks .bar button{font-size:12px;padding:7px 10px}
+.tag.leave{background:#cff3ee;color:#095951}
+.tag.tone1{background:#e8dcff;color:#583494}
+.tag.tone2{background:#d4e9ff;color:#214d8d}
+.tag.tone3{background:#fce0ed;color:#923263}
+#notice{display:block;width:100%;text-align:left;margin-bottom:12px}
+#notice:empty{display:none}
 </style>
 <header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
-<main><div class="layout"><section><div class="bar"><div><small>KUALA LUMPUR</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><div class="row" id="legend"></div></section>
+<main><button id="notice"></button><section id="tasks" hidden></section><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><small style="text-align:center">Approved leave only</small></section>
 <small id="note"></small></div></main><nav><button id="home"><span></span>Calendar</button><button id="mine"><span></span>My Cuti</button><button id="book"><span></span>Book</button><button id="staff"><span></span>Staff</button><button id="more"><span></span>More</button></nav>
 <dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="body"></div><div role="alert" id="error"></div></dialog><div id="toast" role="status"></div>
 <script>
@@ -75,7 +89,27 @@ function confirmBox(title,msg,label,fn){
 }
 function pending(){return bookings.filter(x=>x.status==='Pending')}
 function badge(s){return el('span',icons[s]+' '+s,'chip '+s)}
-function own(x){return !cloud||x.uid===user.uid}
+function sample(){return people.includes(sessionStorage.bcPerson)?sessionStorage.bcPerson:people[0]}
+function own(x){return cloud?x.uid===user.uid:admin||x.name===sample()}
+function seenKey(x){return 'bc-read-'+(cloud?user.uid:'demo-'+sample())+'-'+x.id+'-'+x.status}
+function unread(){return bookings.filter(x=>own(x)&&x.status!=='Pending'&&!localStorage[seenKey(x)])}
+function range(x){return fmt(x.start)+(x.start===x.end?'':' – '+fmt(x.end))}
+function alerts(){
+ const items=unread(),p=open('Leave notifications');
+ if(!items.length)p.append(el('p','No new decisions. See My Cuti for your history.'));
+ items.forEach(x=>card(p,x,true));
+ items.forEach(x=>localStorage[seenKey(x)]='1');render()
+}
+$('notice').onclick=alerts;
+let expanded=false;
+function tasks(){
+ const box=$('tasks'),list=pending();
+ box.replaceChildren();box.hidden=!admin;if(!admin)return;
+ const head=el('div','','bar');head.append(el('h2','Action Needed'),el('span',list.length?list.length+' pending':'All caught up','chip '+(list.length?'Pending':'Approved')));
+ box.append(head);
+ list.slice(0,expanded?list.length:1).forEach(x=>card(box,x,true));
+ if(list.length>1)action(box,expanded?'Show less':'Show all '+list.length+' requests',()=>{expanded=!expanded;tasks()},'wide')
+}
 function card(p,x,review=false){
  const box=el('div','','entry'),row=el('div','','row'),info=el('div','','flex');
  info.append(el('b',x.name),el('small',x.type||'Leave'),el('small',fmt(x.start)+(x.end===x.start?'':' – '+fmt(x.end))));
@@ -83,56 +117,66 @@ function card(p,x,review=false){
  if(review&&admin&&x.status==='Pending'){
   const controls=el('div','','actions');box.append(controls);
   for(const [label,status,cls] of [['Reject','Rejected','danger'],['Approve','Approved','yes']])
-   action(controls,label,()=>confirmBox(label+' request?',x.name+' · '+x.type+' · '+fmt(x.start)+' – '+fmt(x.end),label,async()=>{
-    await change(x,status);inbox()
+   action(controls,label,()=>confirmBox(label+' request?',x.name+' · '+(x.type||'Leave')+' · '+fmt(x.start)+' – '+fmt(x.end),label,async()=>{
+    await change(x,status);if(p===$('body')&&pending().some(v=>v.id!==x.id))inbox();else modal.close()
    }),cls)
  }else if(!review&&(admin||own(x))&&x.status!=='Rejected'){
   action(box,'Cancel booking',()=>confirmBox('Cancel booking?',x.name+' · '+fmt(x.start)+' – '+fmt(x.end),'Confirm cancellation',async()=>{await change(x,null);modal.close()}),'chip danger wide')
  }
 }
 function inbox(){
- let p=open(admin?'Review requests':'My requests');
+ if(!admin)return alerts();
+ let p=open('Review requests');
  let list=admin?pending():bookings.filter(own);
  if(!list.length)p.append(el('p',admin?'All caught up. No requests waiting.':'No bookings yet.'));
  list.forEach(x=>card(p,x,true))
 }
+let connection='';
 function render(){
  let d=new Date(selected+'T12:00'),m=d.getMonth(),y=d.getFullYear(),g=$('calendar'),n=pending().length;
- $('mode').textContent=(cloud?'Team test · ':'Local test · ')+(admin?'Admin':'Staff');
+ $('mode').textContent=(cloud?'Team test · ':'Local test · ')+(admin?'Admin':'Staff')+(cloud?connection:admin?'':' · '+sample());
  $('note').textContent=cloud?'Shared test · '+user.name+' · Sample data only':'This device only · Use sample names. Switch test roles in More.';
  $('month').textContent=d.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
- $('count').textContent=admin&&n?n:'';
- $('bell').ariaLabel=admin?n+' pending requests':'My requests';
+ const news=admin?[]:unread();
+ $('count').textContent=(admin?n:news.length)||'';
+ $('bell').ariaLabel=admin?n+' pending requests':news.length+' new leave decisions';
+ $('notice').textContent=news.length?(news.length===1?'Leave '+news[0].status.toLowerCase()+' · '+range(news[0]):news.length+' new leave decisions')+' ›':'';
+ $('notice').className=news.length===1?news[0].status:'';
+ tasks();
  g.replaceChildren();'Mon Tue Wed Thu Fri Sat Sun'.split(' ').forEach(w=>g.append(el('div',w,'weekday')));
  const off=(new Date(y,m,1).getDay()+6)%7;
  for(let j=0;j<off;j++)g.append(el('div',''));
- const matches=k=>bookings.filter(x=>x.start<=k&&x.end>=k);
+ const matches=k=>bookings.filter(x=>x.status==='Approved'&&x.start<=k&&x.end>=k);
  const now=today();
  for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
   let k=key(new Date(y,m,j)),b=el('button',String(j),'day '+(k===selected?'selected':(j+off-1)%7>=5?'weekend':'')+(k===now?' current':''));
   let list=matches(k);b.onclick=()=>{selected=k;render();dayView(k)};
   b.ariaLabel=fmt(k)+' '+list.map(x=>x.name+' '+x.status).join(', ');
   if(m===11&&j===25)b.append(el('span','Xmas','tag holiday'));
-  list.forEach(x=>b.append(el('span',icons[x.status]+' '+x.name,'tag '+x.status)));
+  list.forEach(x=>b.append(el('span',x.name,'tag leave tone'+([...x.name].reduce((v,c)=>v+c.charCodeAt(0),0)%4))));
   g.append(b)
  }
- $('legend').replaceChildren(...Object.keys(icons).map(badge));
+
 }
 function dayView(k){
- let p=open(fmt(k)),list=bookings.filter(x=>x.start<=k&&x.end>=k);
- if(!list.length)p.append(el('p','No bookings for this date.'));
+ let p=open(fmt(k)),list=bookings.filter(x=>x.status==='Approved'&&x.start<=k&&x.end>=k);
+ if(!list.length)p.append(el('p','No approved leave on this date.'));
  list.forEach(x=>card(p,x,admin&&x.status==='Pending'));
  action(p,'＋ Book this date',book)
 }
 function update(list){
- const old=new Set(bookings.map(x=>x.id));bookings=list;render();
+ const previous=new Map(bookings.map(x=>[x.id,x.status])),old=previous;bookings=list;render();
+ if(!admin){
+  const item=unread().find(x=>previous.get(x.id)==='Pending');
+  if(item)toast('Leave '+item.status.toLowerCase()+' · '+range(item))
+ }
  if(admin&&pending().some(x=>!old.has(x.id)))toast('New leave request · Tap the bell to review');
  if(modal.open&&$('title').textContent==='Review requests')inbox()
 }
-window.addEventListener('storage',e=>{if(!cloud&&e.key==='bc-test-bookings')update(read());if(!cloud&&e.key==='bc-test-people')local()});
+window.addEventListener('storage',e=>{if(e.key?.startsWith('bc-read-'))render();if(!cloud&&e.key==='bc-test-bookings')update(read());if(!cloud&&e.key==='bc-test-people')local()});
 function save(list){localStorage['bc-test-bookings']=JSON.stringify(list);update(list)}
 async function change(x,status){
- if(status&&!admin)throw Error('Admin access required');
+ if(!admin&&(!own(x)||status))throw Error('Admin access required');
  if(cloud)await cloud.change(x,status);
  else {
   const list=read(),item=list.find(v=>v.id===x.id);
@@ -142,30 +186,54 @@ async function change(x,status){
  }
  toast(status||'Booking cancelled')
 }
+function shiftDate(k,delta){
+ const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10)
+}
+function gaps(x,list,uid){
+ const used=list.filter(v=>(uid?v.uid===uid:v.name===x.name)&&v.status!=='Rejected'&&v.start<=x.end&&v.end>=x.start).sort((a,b)=>a.start.localeCompare(b.start));
+ let start=x.start,out=[];
+ for(const v of used){
+  if(v.start>start)out.push({start,end:shiftDate(v.start,-1)});
+  if(v.end>=x.end)return out;
+  if(v.end>=start)start=shiftDate(v.end,1)
+ }
+ if(start<=x.end)out.push({start,end:x.end});
+ return out
+}
 function book(){
- const p=open('Book leave'),s=field(p,'Staff name','',cloud?user.name:people[0],cloud?[user.name]:people),
- t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
- a.onchange=()=>{b.min=a.value;if(b.value<a.value)b.value=a.value};
- p.append(el('p','Your request will be pending until an admin reviews it.'));
+ const p=open('Book leave'),locked=cloud?user.name:admin?null:sample();
+ const s=field(p,'Staff name','text',locked||people[0],locked?null:people);
+ s.readOnly=!!locked;
+ const t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
+ const hint=el('p','');p.append(hint);
+ const draft=()=>({name:locked||s.value,type:t.value,start:a.value,end:b.value,status:'Pending'});
+ function preview(){
+  const x=draft();if(!x.start||!x.end||x.start>x.end){hint.textContent='Check your dates.';return}
+  const parts=gaps(x,bookings,user?.uid);
+  hint.textContent=!parts.length?'Already covered by pending or approved leave.':parts.length===1&&parts[0].start===x.start&&parts[0].end===x.end?'Your request will go to an admin for approval.':'Existing dates stay unchanged. New dates for review · '+parts.map(range).join(', ')
+ }
+ a.onchange=()=>{b.min=a.value;if(b.value<a.value)b.value=a.value;preview()};
+ b.onchange=s.onchange=preview;preview();
  action(p,'Submit request',async()=>{
-  const x={id:crypto.randomUUID(),name:s.value,type:t.value,start:a.value,end:b.value,status:'Pending'};
+  const x=draft();
   if(!x.name||!x.start||!x.end||x.end<x.start)throw Error('Check the name and dates.');
-  const list=cloud?bookings:read();
-  if(list.some(v=>v.name===x.name&&v.status!=='Rejected'&&v.start<=x.end&&v.end>=x.start))throw Error('This staff member already has a booking on these dates.');
-  selected=x.start;
-  if(cloud)await cloud.add(x);else save([x,...list]);
-  modal.close();toast('Request submitted · Pending approval')
+  const list=cloud?await cloud.current():read();
+  const parts=gaps(x,list,user?.uid);
+  if(!parts.length)throw Error('All dates are already pending or approved. No duplicate was added.');
+  const rows=parts.map(v=>({...x,...v,id:crypto.randomUUID()}));
+  if(cloud)await cloud.add(rows);else save([...rows,...list]);
+  selected=rows[0].start;render();modal.close();toast('Pending approval · '+parts.map(range).join(', '))
  })
 }
 $('staff').onclick=()=>{
  let p=open('Staff');
  people.forEach(n=>p.append(el('p',n)));
- if(cloud)return;
+ if(cloud||!admin)return;
  let i=field(p,'New sample name','text','');i.maxLength=60;i.style.textTransform='uppercase';
  action(p,'Register',()=>{let n=i.value.trim().replace(/\s+/g,' ').toUpperCase();if(!n||people.includes(n))throw Error('Enter a unique name.');
  people.push(n);localStorage['bc-test-people']=JSON.stringify(people);modal.close()})
 };
-$('mine').onclick=()=>{let p=open(cloud?'My Cuti':'Sample bookings');bookings.filter(own).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p','No bookings yet.'))};
+$('mine').onclick=()=>{let p=open(cloud||!admin?'My Cuti':'Sample bookings');bookings.filter(own).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p','No bookings yet.'))};
 $('bell').onclick=inbox;$('book').onclick=book;
 $('close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target!==modal||!e.detail)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()};
 for(let [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{let d=new Date(selected+'T12:00');selected=key(new Date(d.getFullYear(),d.getMonth()+step,1));render()};
@@ -174,9 +242,13 @@ $('more').onclick=()=>{
  let p=open('More');
  if(!cloud){
   p.append(el('p','Local preview · Anyone can switch roles here. Use dummy data only.'));
+  if(admin){
+   const chooser=field(p,'Preview staff account','',sample(),people);
+   chooser.onchange=()=>sessionStorage.bcPerson=chooser.value
+  }
   action(p,admin?'Switch to staff view':'Switch to admin view',()=>{admin=!admin;sessionStorage.bcView=admin?'admin':'staff';render();modal.close()});
   action(p,'Team sign-in',()=>login(false),'wide');
-  action(p,'Reset sample data',()=>confirmBox('Reset sample data?','This clears all local sample bookings and added names.','Reset',()=>{localStorage.removeItem('bc-test-people');save([]);local();modal.close()}),'wide danger')
+  if(admin)action(p,'Reset sample data',()=>confirmBox('Reset sample data?','This clears all local sample bookings and added names.','Reset',()=>{localStorage.removeItem('bc-test-people');save([]);local();modal.close()}),'wide danger')
  }else action(p,'Sign out',logout);
  action(p,'Install app',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else p.append(el('p','Use the browser menu to install or add to your home screen.'))},'wide')
 };
@@ -223,7 +295,7 @@ async function connect(account,name){
  if(!['staff','admin'].includes(profile?.role)){
   let p=open('Awaiting activation');p.append(el('p','Ask an admin to activate this test account, then sign in again.'),el('small','Account ID · '+uid));action(p,'Return to local preview',logout);return
  }
- admin=profile.role==='admin';user={uid,name:profile.name};localStorage.bcTeam='1';
+ connection='';admin=profile.role==='admin';user={uid,name:profile.name};localStorage.bcTeam='1';
  let data=[],details={},ready=false;
  function merge(){
   let list=data.map(x=>({...x,type:details[x.id]}));
@@ -232,10 +304,17 @@ async function connect(account,name){
  const failed=()=>{logout();toast('Team connection failed. Returned to local preview.')};
  const watch=(q,fn)=>stops.push(sdk.onSnapshot(q,{includeMetadataChanges:true},s=>{if(!s.metadata.hasPendingWrites)fn(s)},failed));
  cloud={
-  async add(x){
-   const {id,type,...item}=x,b=sdk.writeBatch(db);
-   b.set(ref('bcLeave',id),{...item,uid,created:sdk.serverTimestamp()});
-   b.set(ref('bcTypes',id),{uid,type});await b.commit()
+  async current(){
+   const q=sdk.query(sdk.collection(db,'bcLeave'),sdk.where('uid','==',uid));
+   return (await sdk.getDocsFromServer(q)).docs.map(d=>d.data())
+  },
+  async add(rows){
+   const b=sdk.writeBatch(db);
+   for(const {id,type,...item} of rows){
+    b.set(ref('bcLeave',id),{...item,name:profile.name,uid,created:sdk.serverTimestamp()});
+    b.set(ref('bcTypes',id),{uid,type})
+   }
+   await b.commit()
   },
   async change(x,status){
    const r=ref('bcLeave',x.id);
@@ -254,7 +333,7 @@ async function connect(account,name){
   people=team.filter(x=>x.role!=='pending').map(x=>x.name);
  });
  watch(sdk.query(sdk.collection(db,'bcLeave'),sdk.orderBy('created','desc')),s=>{
-  data=s.docs.map(d=>({...d.data(),id:d.id}));merge();
+  connection=s.metadata.fromCache?' · Offline':' · Live';data=s.docs.map(d=>({...d.data(),id:d.id}));merge();
   $('mode').textContent='Team test · '+(admin?'Admin':'Staff')+(s.metadata.fromCache?' · Offline':' · Live')
  });
  stops.push(sdk.onAuthStateChanged(auth,a=>{if(a?.uid!==uid)failed()}))
