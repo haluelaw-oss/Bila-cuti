@@ -5,14 +5,31 @@ service cloud.firestore {
   function role(){return get(/databases/$(database)/documents/bcMembers/$(me())).data.role;}
   function member(){return request.auth != null && role() in ['admin','staff'];}
   function admin(){return request.auth != null && role() == 'admin';}
+  function joining(id){
+   return request.auth != null && id==me()
+    && getAfter(/databases/$(database)/documents/bcJoin/$(id)).data.code==get(/databases/$(database)/documents/bcSettings/registration).data.code;
+  }
+  match /bcSettings/registration {
+   allow get: if admin();
+   allow create,update: if admin() && request.resource.data.keys().hasOnly(['code'])
+    && request.resource.data.code.matches('[A-F0-9]{12}');
+  }
+  match /bcJoin/{id} {
+   allow create: if request.auth != null && id==me()
+    && request.resource.data.keys().hasOnly(['code'])
+    && request.resource.data.code==get(/databases/$(database)/documents/bcSettings/registration).data.code
+    && getAfter(/databases/$(database)/documents/bcMembers/$(id)).data.role=='staff';
+  }
   match /bcMembers/{id}{
    allow get: if request.auth != null && (id==me() || member());
    allow list: if member();
-   allow create: if request.auth != null && id==me() && request.resource.data.keys().hasOnly(['name','role'])
-    && request.resource.data.role=='pending' && request.resource.data.name is string
-    && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60;
-   allow update: if admin() && resource.data.role=='pending' && request.resource.data.role=='staff'
-    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']);
+   allow create: if joining(id) && request.resource.data.keys().hasOnly(['name','role'])
+    && request.resource.data.role=='staff' && request.resource.data.name is string
+    && request.resource.data.name.size()>0 && request.resource.data.name.size()<=60;
+   allow update: if request.auth != null && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role'])
+    && ((resource.data.role=='pending' && request.resource.data.role=='staff' && joining(id))
+     || (id!=me() && admin() && ((resource.data.role in ['staff','pending','removing'] && request.resource.data.role=='removing')
+       || (resource.data.role=='removing' && request.resource.data.role=='deleted'))));
   }
   match /bcLeave/{id}{
    allow read: if member();
@@ -23,7 +40,7 @@ service cloud.firestore {
    function validRequest(d){
     return (d.keys().hasOnly(['uid','name','start','end','status','created'])
        && d.uid==me() && d.status=='Pending')
-     || (admin() && d.keys().hasOnly(['uid','name','start','end','status','created','by','bookedBy'])
+     || (admin() && d.keys().hasOnly(['uid','name','start','end','status','created','by','bookedBy','existing']) && d.get('existing',false) is bool
        && d.status=='Approved' && d.by==me() && d.bookedBy==me());
    }
    allow create: if member() && validRequest(request.resource.data) && validOwner(request.resource.data)
@@ -32,6 +49,10 @@ service cloud.firestore {
     && request.resource.data.end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
     && request.resource.data.start<=request.resource.data.end
     && getAfter(/databases/$(database)/documents/bcTypes/$(id)).data.uid==request.resource.data.uid;
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['end'])
+    && get(/databases/$(database)/documents/bcMembers/$(resource.data.uid)).data.role=='removing'
+    && request.resource.data.end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+    && request.resource.data.end>=resource.data.start && request.resource.data.end<resource.data.end;
    allow update: if admin() && resource.data.status=='Pending'
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','by'])
     && request.resource.data.by==me() && request.resource.data.status in ['Approved','Rejected'];
@@ -47,4 +68,5 @@ service cloud.firestore {
   }
  }
 }
+
 
