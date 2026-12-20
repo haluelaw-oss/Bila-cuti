@@ -480,7 +480,16 @@ $('more').onclick=()=>{
 
  action(p,'Change my PIN',()=>changeMine());
  action(p,'Sign out',logout,'wide');
- action(p,'Install app',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else p.append(el('p','Use the browser menu to install or add to your home screen.'))},'wide')
+ const help=el('p','Use the browser menu to install or add to your home screen.');
+ help.hidden=true;
+ action(p,'Install app',async()=>{
+  const prompt=installPrompt;
+  if(!prompt){help.hidden=false;return}
+  installPrompt=null;
+  help.hidden=true;
+  try{await prompt.prompt()}catch{help.hidden=false}
+ },'wide');
+ p.append(help)
 };
 let sdk,auth,db,team=[],stops=[];
 async function init(){
