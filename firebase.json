@@ -1,0 +1,20 @@
+{
+  "hosting": {
+    "site": "bila-cuti",
+    "public": "build-bila-cuti",
+    "predeploy": [
+      "node build-hosting.cjs"
+    ],
+    "headers": [
+      {
+        "source": "/sw.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ]
+  }
+}
