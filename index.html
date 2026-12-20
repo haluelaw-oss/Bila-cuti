@@ -366,21 +366,26 @@ function staffLabel(){
  $('staff').title=admin&&cloud?'Manage Staff':'Staff';
  $('waiting').textContent=''
 }
+function newTeamCode(){
+ const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+ return Array.from(crypto.getRandomValues(new Uint8Array(8)),v=>alphabet[v%32]).join('')
+}
+function normalizeCode(code){return code.replace(/[\s-]/g,'').toUpperCase()}
 async function showCode(){
  if(!cloud||!admin)return;
  const r=ref('bcSettings','registration');
  let doc=await sdk.getDocFromServer(r);
  if(!doc.exists()){
   await sdk.runTransaction(db,async tx=>{
-   if(!(await tx.get(r)).exists())tx.set(r,{code:crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase()})
+   if(!(await tx.get(r)).exists())tx.set(r,{code:newTeamCode()})
   });
   doc=await sdk.getDocFromServer(r)
  }
  const code=doc.data().code,p=open('Team code');
  p.append(el('p','Share privately with staff for registration. Regular sign-in only needs a name and PIN.'),el('h2',code));
  action(p,'Copy code',async()=>{await navigator.clipboard.writeText(code);$('error').textContent='Copied'});
- action(p,'Change code',()=>confirmBox('Change team code?','The old code will stop working for new registrations. Current members keep access.','Change code',async()=>{
-  await sdk.setDoc(r,{code:crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase()});await showCode()
+ action(p,code.length===12?'Change to 8 characters':'Change code',()=>confirmBox('Change team code?','A new 8-character code will replace the old one for registration. Current members keep access.','Change code',async()=>{
+  try{await sdk.setDoc(r,{code:newTeamCode()})}catch(e){if(e.code==='permission-denied')throw Error('Publish the updated Firestore rules before changing the team code.');throw e}await showCode()
  }),'wide');
  action(p,'Back to staff',showStaff,'wide')
 }
@@ -537,7 +542,7 @@ async function connect(account,name,code){
   if(code){
    try{
     const b=sdk.writeBatch(db);
-    b.set(ref('bcJoin',uid),{code:code.trim().toUpperCase()});
+    b.set(ref('bcJoin',uid),{code:normalizeCode(code)});
     if(snap.exists())b.update(member,{role:'staff'});else b.set(member,{name,role:'staff'});
     await b.commit();profile={name:profile?.name||name,role:'staff'}
    }catch{code=null}
