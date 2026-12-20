@@ -1,10 +1,9 @@
-# Bila Cuti account service
+# Bila Cuti staff management
 
-The Firebase project owner performs this setup once. Staff keep using their name and PIN. Use a test project and dummy accounts until staff deletion has been verified. No service account key needs to be uploaded.
+The current app uses Firestore for membership. The previous Apps Script service is retired. Do not deploy it. If you deployed an earlier version, archive that deployment.
 
-1. Sign in as the project owner at [Apps Script](https://script.google.com/home/projects/create) and create a standalone project called Bila Cuti Accounts. Keep editor access private.
-2. In Project Settings, turn on “Show appsscript.json manifest file in editor”. Under Google Cloud Platform project, choose Change project and enter project number **404785245762**. Verify it belongs to **bila-cuti**. If Google asks for OAuth branding, configure the consent screen for the owner. If using External testing, add your owner account as a test user. Check that the Firebase Authentication (Identity Toolkit) and Cloud Firestore APIs are enabled on that project.
-3. In the editor replace Code.gs and appsscript.json with the matching files from this folder. Save. Review the permissions before authorizing. The script executes as you and needs permission to call Google Cloud APIs on your behalf.
-4. Choose Deploy → New deployment → Web app. Execute as Me. Choose Anyone for access so Firebase users can submit requests without a Google account. The URL is public. The script checks a fresh Firebase ID token, live admin membership and target role on each request. If your organization prohibits anonymous web apps, stop here.
-5. Authorize as the owner. Copy only the web app URL ending in /exec and send it in this chat to connect the site. Never send passwords, access tokens or private keys. Only connect an owner-controlled deployment. A malicious deployment could capture the admin session token.
-6. After connection, sign in as an admin. Open Staff and expand an account. Delete only a disposable dummy account and check that earlier leave stays in history, current leave ends yesterday and future bookings disappear. If deletion is interrupted the account can remain suspended and the administrator can use Retry deletion.
+1. Review and publish the repository's firestore.rules in the Bila Cuti test project. Preserve any unrelated rules.
+2. Sign in as an existing administrator and open Staff → Team code. Share the code privately. A new staff member registers with their name, PIN and code. Anyone already waiting for activation should sign in with the same name and PIN and enter the code once. Existing active members sign in as usual.
+3. Use Staff → Record existing leave to enter already approved dates for a registered staff member, including past dates. The app skips dates already covered by pending or approved bookings.
+4. Use Staff → expand a name → Delete staff to revoke access. Confirm with DELETE and your admin password. The app removes leave from today forward and keeps earlier history. If interrupted, choose Retry deletion. The account is blocked in the app. The Firebase Authentication record remains, so that login name stays reserved.
+5. Change the team code if someone outside the team has it. A person with the current code can register a new account. Use dummy data until the team workflow has been tested.
