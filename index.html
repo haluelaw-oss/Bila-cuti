@@ -481,14 +481,15 @@ $('more').onclick=()=>{
  action(p,'Change my PIN',()=>changeMine());
  action(p,'Sign out',logout,'wide');
  const help=el('p','Use the browser menu to install or add to your home screen.');
- help.hidden=true;
- action(p,'Install app',async()=>{
+ help.id='install-help';help.hidden=true;
+ const installButton=action(p,'Install app',async()=>{
   const prompt=installPrompt;
   if(!prompt){help.hidden=false;return}
   installPrompt=null;
   help.hidden=true;
   try{await prompt.prompt()}catch{help.hidden=false}
  },'wide');
+ installButton.setAttribute('aria-describedby',help.id);
  p.append(help)
 };
 let sdk,auth,db,team=[],stops=[];
