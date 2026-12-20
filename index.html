@@ -345,11 +345,11 @@ function deleteStaff(x){
  const total=bookings.filter(v=>v.uid===x.id&&v.end>=today()&&v.status!=='Rejected').length;
  p.append(el('p','This removes the staff member from Bila Cuti, blocks access and cancels leave from today onwards ('+total+' affected requests). Earlier dates stay in history.'));
  const confirm=field(p,'Type DELETE to confirm','text','');
- const password=field(p,'Your admin password','password','');password.autocomplete='current-password';
+ const password=pinField(p,'Your 6-digit PIN');
  action(p,label,async()=>{
   if(!cloud||!admin||auth.currentUser?.uid!==user.uid)throw Error('Sign in again.');
   if(confirm.value!=='DELETE')throw Error('Type DELETE to confirm.');
-  if(!password.value)throw Error('Enter your own admin password.');
+  if(!validPin(password.value))throw Error('Enter your own 6-digit PIN.');
   const caller=auth.currentUser;
   try{await sdk.reauthenticateWithCredential(caller,sdk.EmailAuthProvider.credential(caller.email,password.value))}
   catch{throw Error('Admin verification failed. Please sign in again.')}
@@ -436,29 +436,40 @@ $('bell').onclick=inbox;$('book').onclick=book;
 $('close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target!==modal||!e.detail)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()};
 for(let [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{let d=new Date(selected+'T12:00');selected=key(new Date(d.getFullYear(),d.getMonth()+step,1));render()};
 $('today').onclick=$('home').onclick=()=>{selected=today();render()};
-function changeMine(){
+const validPin=value=>/^[0-9]{6}$/.test(value);
+function pinField(p,label,fresh=false){
+ const input=field(p,label,'password','');
+ input.inputMode='numeric';input.pattern='[0-9]{6}';input.minLength=input.maxLength=6;
+ input.autocomplete=fresh?'new-password':'current-password';
+ input.oninput=()=>{input.value=input.value.replace(/[^0-9]/g,'').slice(0,6)};
+ return input
+}
+function changeMine(legacy=false){
  const account=auth.currentUser;
  if(!account||account.uid!==user?.uid)return;
- const p=open('Change my PIN / password');
- p.append(el('p',admin?'Use a unique password of at least 12 characters.':'Use a new six-digit PIN or a unique password of at least 12 characters.'));
- const old=field(p,'Current PIN or password','password',''),next=field(p,'New PIN or password','password',''),again=field(p,'Confirm new PIN or password','password','');
- old.autocomplete='current-password';next.autocomplete=again.autocomplete='new-password';
+ const p=open(legacy?'Switch to a 6-digit PIN':'Change my PIN');
+ const old=legacy?field(p,'Previous password','password',''):pinField(p,'Current PIN');
+ const next=pinField(p,'New 6-digit PIN',true),again=pinField(p,'Confirm new PIN',true);
  action(p,'Save changes',async()=>{
   const value=next.value;
-  if(!old.value||value===old.value||value!==again.value||((admin||!/^\d{6}$/.test(value))&&value.trim().length<12)||/^\d{6}/.test(value)&&value.length>6)throw Error('Check the current and new values. Use a different password that does not begin with six digits.');
+  if(legacy?old.value.length<12:!validPin(old.value))throw Error('Check your current sign-in details.');
+  if(!validPin(value))throw Error('Enter exactly six digits.');
+  if(value===old.value)throw Error('Choose a different PIN.');
+  if(value!==again.value)throw Error('The PINs do not match.');
   try{
    await sdk.reauthenticateWithCredential(account,sdk.EmailAuthProvider.credential(account.email,old.value));
    if(!modal.open||!p.contains(old)||auth.currentUser?.uid!==account.uid)return;
    await sdk.updatePassword(account,value);
    modal.close();toast('Sign-in details updated')
-  }catch{throw Error('Could not confirm the change. Check your current PIN or password and connection.')}
+  }catch{throw Error('Could not confirm the change. Check your current sign-in details and connection.')}
   finally{old.value=next.value=again.value=''}
- })
+ });
+ if(!legacy)action(p,'Switch an older account to PIN',()=>changeMine(true),'wide')
 }
 $('more').onclick=()=>{
  let p=open('More');
 
- action(p,'Change my PIN / password',changeMine);
+ action(p,'Change my PIN',()=>changeMine());
  action(p,'Sign out',logout,'wide');
  action(p,'Install app',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else p.append(el('p','Use the browser menu to install or add to your home screen.'))},'wide')
 };
@@ -476,29 +487,47 @@ async function logout(){
  stops.forEach(stop=>stop());stops=[];cloud=user=null;team=[];bookings=[];people=[];
  delete localStorage.bcTeam;admin=false;modal.close();$('front').hidden=false;login(false);if(auth)await sdk.signOut(auth)
 }
-function login(register){
+function login(register,legacy=false){
  const p=$('signin');p.replaceChildren();$('frontError').textContent='';
- p.append(el('h2',register?'Register':'Sign in'));
- let n=field(p,'Name','text',localStorage.bcAlias||''),pin=field(p,'6-digit PIN or admin password','password','');
- n.style.textTransform='uppercase';pin.autocomplete=register?'new-password':'current-password';
- const repeat=register?field(p,'Confirm PIN or password','password',''):null;
+ p.append(el('h2',legacy?'Switch to a 6-digit PIN':register?'Register':'Sign in'));
+ const n=field(p,'Name','text',register?'':localStorage.bcAlias||'');
+ n.style.textTransform='uppercase';n.autocomplete='username';
+ const previous=legacy?field(p,'Previous password','password',''):null;
+ const pin=pinField(p,legacy?'New 6-digit PIN':'6-digit PIN',register||legacy);
+ const repeat=register||legacy?pinField(p,'Confirm PIN',true):null;
  const join=register?field(p,'Team code','text',''):null;
- let button=action(p,register?'Register':'Sign in',async()=>{
+ const button=action(p,legacy?'Save PIN and sign in':register?'Register':'Sign in',async()=>{
   const name=n.value.trim().replace(/\s+/g,' ').toUpperCase(),pass=pin.value;
-  if(!name||name.length>60||(!/^\d{6}$/.test(pass)&&pass.length<12)||repeat&&pass!==repeat.value)throw Error('Check the name and PIN. Longer passwords need 12 characters.');
+  if(!name||name.length>60)throw Error('Enter your name.');
+  if(!validPin(pass))throw Error('Enter exactly six digits.');
+  if(repeat&&pass!==repeat.value)throw Error('The PINs do not match. Re-enter the same six digits.');
+  if(previous&&previous.value.length<12)throw Error('Use your previous sign-in details to switch to a PIN.');
   if(join&&!join.value.trim())throw Error('Enter the team code from Staff.');
   $('frontError').textContent='Connecting…';
   await init();
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(name));
   const email=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')+'@staff.bila-cuti.invalid';
   try{
-   const credential=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email,pass);
+   const credential=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email,previous?previous.value:pass);
+   if(previous){
+    try{await sdk.updatePassword(credential.user,pass)}
+    catch(e){await sdk.signOut(auth);throw e}
+   }
    localStorage.bcAlias=name;
    $('frontError').textContent='';await connect(credential.user,name,join?.value)
-  }catch(e){pin.value='';throw Error(e.code==='permission-denied'?'Team access blocked. Check Firestore rules.':e.code==='auth/too-many-requests'?'Too many attempts. Try again later.':'Check the name, PIN and connection. Use sign-in for existing accounts.')}
+  }catch(e){
+   pin.value='';if(repeat)repeat.value='';
+   if(e.code==='auth/password-does-not-meet-requirements'||e.code==='auth/weak-password')throw Error('Firebase declined this PIN. Try a different PIN or check the project sign-in policy.');
+   if(e.code==='auth/email-already-in-use')throw Error('This name is already registered. Sign in instead.');
+   throw Error(e.code==='permission-denied'?'Team access blocked. Check Firestore rules.':e.code==='auth/too-many-requests'?'Too many attempts. Try again later.':legacy?'Could not switch to a PIN. Check your previous sign-in details.':'Check the name, PIN and connection.')
+  }finally{if(previous)previous.value=''}
  });
- if(!register)pin.oninput=()=>{if(/^\d{6}$/.test(pin.value)&&n.value.trim())button.click()};
- action(p,register?'Back to sign-in':'Register new staff',()=>login(!register),'wide')
+ if(!register&&!legacy){
+  const normalize=pin.oninput;
+  pin.oninput=()=>{normalize();if(validPin(pin.value)&&n.value.trim())button.click()};
+  action(p,'Register new staff',()=>login(true),'wide');
+  action(p,'Switch an older account to PIN',()=>login(false,true),'wide')
+ }else action(p,'Back to sign-in',()=>login(false),'wide')
 }
 async function connect(account,name,code){
  const uid=account.uid,member=ref('bcMembers',uid),snap=await sdk.getDocFromServer(member);
@@ -605,6 +634,7 @@ if(localStorage.bcTeam){
 }else login(false);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
 </script></html>
+
 
 
 
