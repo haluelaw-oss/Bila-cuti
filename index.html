@@ -71,7 +71,7 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 .tag.leave{display:flex;align-items:center;gap:1px;padding:0 2px}.tag.leave .mark{order:1}.tag.leave .mark svg{width:9px;height:9px}
 .leaveName{flex:1;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mark{flex:none;display:inline-flex}.mark svg{width:12px;height:12px}#totals .mark svg{width:15px;height:15px}
-</style>
+.holidayInfo{padding:10px;margin-top:10px;border-radius:12px;font-weight:650}</style>
 <div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
 <main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div></section>
 <div id="totals" class="row"></div><section id="tasks" hidden></section>
@@ -161,6 +161,23 @@ function leaveMark(status){
  (status==='Pending'?'<circle cx="8" cy="8" r="6.5" fill="#ffedbe" stroke="#995500" stroke-width="1.6"/><path d="M8 4v4l3 1.5" stroke="#814100" stroke-width="1.8"/>':'<circle cx="8" cy="8" r="7.5" fill="#007453"/><path d="m4 8 2.7 2.7L12 5" stroke="white" stroke-width="2.1"/>')+'</svg>';
  return mark
 }
+// Kuala Lumpur 2026–27. Check gazetted changes before adding later years.
+const klDates={
+ '2026-02-01':'Thaipusam & Federal Territory Day','2026-02-02':'Thaipusam (replacement)','2026-02-03':'Federal Territory Day (replacement)',
+ '2026-02-17':'Chinese New Year','2026-02-18':'Chinese New Year (day 2)','2026-03-07':'Nuzul Al-Quran',
+ '2026-03-20':'Hari Raya Aidilfitri (additional holiday)','2026-03-21':'Hari Raya Aidilfitri','2026-03-22':'Hari Raya Aidilfitri (day 2)','2026-03-23':'Hari Raya Aidilfitri (replacement)',
+ '2026-05-27':'Hari Raya Haji','2026-05-31':'Wesak Day','2026-06-01':"Agong’s Birthday",'2026-06-02':'Wesak Day (replacement)','2026-06-17':'Awal Muharram','2026-08-25':'Maulidur Rasul','2026-11-08':'Deepavali','2026-11-09':'Deepavali (replacement)',
+ '2027-01-22':'Thaipusam','2027-02-06':'Chinese New Year','2027-02-07':'Chinese New Year (day 2)','2027-02-08':'Chinese New Year (replacement)','2027-02-24':'Nuzul Al-Quran',
+ '2027-03-10':'Hari Raya Aidilfitri','2027-03-11':'Hari Raya Aidilfitri (day 2)','2027-05-17':'Hari Raya Haji','2027-05-20':'Wesak Day',
+ '2027-06-06':'Awal Muharram','2027-06-07':"Agong’s Birthday",'2027-06-08':'Possible Awal Muharram replacement (unconfirmed)',
+ '2027-08-15':'Maulidur Rasul','2027-08-16':'Maulidur Rasul (replacement)','2027-10-28':'Deepavali'
+};
+function klHoliday(k){
+ return klDates[k]||({'01-01':"New Year’s Day",'02-01':'Federal Territory Day','05-01':'Labour Day','08-31':'National Day','09-16':'Malaysia Day','12-25':'Christmas Day'})[k.slice(5)]
+}
+function shortHoliday(name){
+ return ({"New Year’s Day":'New Yr','Christmas Day':'Xmas','Federal Territory Day':'FT Day','Chinese New Year':'CNY','Hari Raya Aidilfitri':'Raya','National Day':'Merdeka','Malaysia Day':'MY Day','Possible Awal Muharram replacement (unconfirmed)':'TBC'})[name]||name
+}
 function calendarBookings(k){
  return bookings.filter(x=>['Pending','Approved'].includes(x.status)&&x.start<=k&&x.end>=k)
 }
@@ -196,7 +213,11 @@ function render(){
   let k=key(new Date(y,m,j)),b=el('button',String(j),'day '+(k===selected?'selected':(j+off-1)%7>=5?'weekend':'')+(k===now?' current':''));
   let list=calendarBookings(k);b.onclick=()=>{selected=k;render();dayView(k)};
   b.ariaLabel=fmt(k)+' '+list.map(x=>x.name+' '+x.status).join(', ');
-  if(m===11&&j===25)b.append(el('span','Xmas','tag holiday'));
+  const holiday=klHoliday(k);
+  if(holiday){
+   const tag=el('span',shortHoliday(holiday),'tag holiday');
+   tag.title=holiday;b.ariaLabel+=' · '+holiday;b.append(tag)
+  }
   list.forEach(x=>{
    const tag=el('span','','tag leave tone'+([...x.name].reduce((v,c)=>v+c.charCodeAt(0),0)%4));
    tag.title=x.name+' · '+x.status;
@@ -209,6 +230,7 @@ function render(){
 }
 function dayView(k){
  let p=open(fmt(k)),list=calendarBookings(k);
+ if(klHoliday(k))p.append(el('div',klHoliday(k),'holiday holidayInfo'));
  if(!list.length)p.append(el('p','No bookings on this date.'));
  list.forEach(x=>card(p,x,admin&&x.status==='Pending'));
  action(p,'＋ Book this date',book)
