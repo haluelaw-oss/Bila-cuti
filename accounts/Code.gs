@@ -9,10 +9,9 @@ function doPost(event) {
   const reply = status => ContentService.createTextOutput(JSON.stringify({status})).setMimeType(ContentService.MimeType.JSON);
   let locked=false, lock, stage='denied';
   try {
-    const {token,uid,operation,pin}=JSON.parse(event.postData.contents);
+    const {token,uid,operation}=JSON.parse(event.postData.contents);
     if(typeof token!=='string'||typeof uid!=='string'||!/^\w{20,64}$/.test(uid))return reply(stage);
-    if(!['delete','reset'].includes(operation))return reply(stage);
-    if(operation==='reset'&&(typeof pin!=='string'||!/^\d{6}$/.test(pin)))return reply(stage);
+    if(operation!=='delete')return reply(stage);
     const lookup=UrlFetchApp.fetch(identity+'accounts:lookup?key='+webKey,{
       method:'post',contentType:'application/json',payload:JSON.stringify({idToken:token}),muteHttpExceptions:true
     });
@@ -37,12 +36,6 @@ function doPost(event) {
     if(api(member+current.localId).fields.role.stringValue!=='admin')return reply(stage);
     const target=api(member+uid),role=target.fields.role.stringValue;
     const authURL=identity+'projects/'+project+'/accounts:';
-    if(operation==='reset'){
-      if(role!=='staff')return reply(stage);
-      stage='resetFailed';
-      api(authURL+'update',{localId:uid,password:pin});
-      return reply('ok')
-    }
     if(!['staff','pending','removing'].includes(role))return reply(stage);
     stage='deleteFailed';
     function changeRole(doc,value){
