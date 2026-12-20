@@ -12,7 +12,7 @@ service cloud.firestore {
   match /bcSettings/registration {
    allow get: if admin();
    allow create,update: if admin() && request.resource.data.keys().hasOnly(['code'])
-    && request.resource.data.code.matches('[A-HJ-NP-Z2-9]{8}');
+    && request.resource.data.code.matches('[0-9]{6}');
   }
   match /bcJoin/{id} {
    allow create: if request.auth != null && id==me()
