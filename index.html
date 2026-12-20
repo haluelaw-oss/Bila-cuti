@@ -50,7 +50,7 @@ dialog p,#details>p{margin:12px 0;color:var(--muted)}label{display:block;margin:
 #notice:empty{display:none}
 </style>
 <header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
-<main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><small style="text-align:center">Approved leave only</small></section>
+<main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><small style="text-align:center">Pending and approved leave · Tap a date for status</small></section>
 <section id="tasks" hidden></section>
 <small id="note"></small></div></main><nav><button id="home"><span></span>Calendar</button><button id="mine"><span></span>My Cuti</button><button id="book"><span></span>Book</button><button id="staff"><span></span>Staff</button><button id="more"><span></span>More</button></nav>
 <dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="body"></div><div role="alert" id="error"></div></dialog><div id="toast" role="status"></div>
@@ -133,6 +133,9 @@ function inbox(){
  list.forEach(x=>card(p,x,true))
 }
 let connection='';
+function calendarBookings(k){
+ return bookings.filter(x=>['Pending','Approved'].includes(x.status)&&x.start<=k&&x.end>=k)
+}
 function render(){
  let d=new Date(selected+'T12:00'),m=d.getMonth(),y=d.getFullYear(),g=$('calendar'),n=pending().length;
  $('mode').textContent=(cloud?'Team test · ':'Local test · ')+(admin?'Admin':'Staff')+(cloud?connection:admin?'':' · '+sample());
@@ -147,11 +150,11 @@ function render(){
  g.replaceChildren();'Mon Tue Wed Thu Fri Sat Sun'.split(' ').forEach(w=>g.append(el('div',w,'weekday')));
  const off=(new Date(y,m,1).getDay()+6)%7;
  for(let j=0;j<off;j++)g.append(el('div',''));
- const matches=k=>bookings.filter(x=>x.status==='Approved'&&x.start<=k&&x.end>=k);
+
  const now=today();
  for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
   let k=key(new Date(y,m,j)),b=el('button',String(j),'day '+(k===selected?'selected':(j+off-1)%7>=5?'weekend':'')+(k===now?' current':''));
-  let list=matches(k);b.onclick=()=>{selected=k;render();dayView(k)};
+  let list=calendarBookings(k);b.onclick=()=>{selected=k;render();dayView(k)};
   b.ariaLabel=fmt(k)+' '+list.map(x=>x.name+' '+x.status).join(', ');
   if(m===11&&j===25)b.append(el('span','Xmas','tag holiday'));
   list.forEach(x=>b.append(el('span',x.name,'tag leave tone'+([...x.name].reduce((v,c)=>v+c.charCodeAt(0),0)%4))));
@@ -160,8 +163,8 @@ function render(){
 
 }
 function dayView(k){
- let p=open(fmt(k)),list=bookings.filter(x=>x.status==='Approved'&&x.start<=k&&x.end>=k);
- if(!list.length)p.append(el('p','No approved leave on this date.'));
+ let p=open(fmt(k)),list=calendarBookings(k);
+ if(!list.length)p.append(el('p','No bookings on this date.'));
  list.forEach(x=>card(p,x,admin&&x.status==='Pending'));
  action(p,'＋ Book this date',book)
 }
