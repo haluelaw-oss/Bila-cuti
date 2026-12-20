@@ -244,9 +244,9 @@ function book(){
 }
 // Set only to the verified owner-operated deployment.
 const accountService='';
-function manageAccount(x,operation){
+function deleteStaff(x){
  if(!cloud||!admin||x.id===user.uid||x.role==='admin')return;
- const reset=operation==='reset',label=reset?'Reset PIN / password':'Delete staff';
+ const label='Delete staff';
  const p=open(label);
  p.append(el('h3',x.name));
  if(!accountService){
@@ -254,30 +254,27 @@ function manageAccount(x,operation){
   action(p,'Back to Manage Staff',showStaff);return
  }
  const total=bookings.filter(v=>v.uid===x.id&&v.end>=today()&&v.status!=='Rejected').length;
- p.append(el('p',reset?'Set a new six-digit PIN for this staff member. Share it privately.':'This permanently deletes the sign-in and removes leave from today onwards ('+total+' affected requests). Earlier dates stay in history.'));
- const pin=reset?field(p,'New six-digit PIN','password',''):null;
- const confirm=field(p,reset?'Confirm new PIN':'Type DELETE to confirm',reset?'password':'text','');
- if(reset)for(const i of [pin,confirm]){i.maxLength=6;i.inputMode='numeric';i.autocomplete='new-password'}
+ p.append(el('p','This permanently deletes the sign-in and removes leave from today onwards ('+total+' affected requests). Earlier dates stay in history.'));
+ const confirm=field(p,'Type DELETE to confirm','text','');
  const password=field(p,'Your admin password','password','');password.autocomplete='current-password';
  action(p,label,async()=>{
   if(!cloud||!admin||auth.currentUser?.uid!==user.uid)throw Error('Sign in again.');
-  if(reset?(!/^\d{6}$/.test(pin.value)||pin.value!==confirm.value):confirm.value!=='DELETE')throw Error(reset?'Enter two matching six-digit PINs.':'Type DELETE to confirm.');
+  if(confirm.value!=='DELETE')throw Error('Type DELETE to confirm.');
   if(!password.value)throw Error('Enter your own admin password.');
   const caller=auth.currentUser;
   try{await sdk.reauthenticateWithCredential(caller,sdk.EmailAuthProvider.credential(caller.email,password.value))}
   catch{throw Error('Admin verification failed. Please sign in again.')}
   finally{password.value=''}
   if(!modal.open||!p.contains(confirm))return;
-  const payload={uid:x.id,operation,token:await caller.getIdToken(true)};
-  if(reset){payload.pin=pin.value;pin.value=confirm.value=''}
+  const payload={uid:x.id,operation:'delete',token:await caller.getIdToken(true)};
   let result;
   try{
    const r=await fetch(accountService,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
    result=await r.json()
   }catch{throw Error('Could not confirm completion. Check the account before retrying.')}
   if(result.status!=='ok')throw Error(result.status==='retryDelete'?'Access suspended. Retry deletion to complete cleanup.':'Account change could not be confirmed. Check service permissions.');
-  if(cloud&&admin){showStaff();toast(reset?'PIN reset':'Staff account deleted')}
- },reset?'wide primary':'wide danger');
+  if(cloud&&admin){showStaff();toast('Staff account deleted')}
+ },'wide danger');
  action(p,'Back to Manage Staff',showStaff,'wide')
 }
 
@@ -316,8 +313,7 @@ function showStaff(){
    d.append(summary,body);list.append(d);
    if(manager){
     body.append(el('b',pending?'Awaiting activation':x.role==='admin'?'Active administrator':x.role==='staff'?'Active staff':'Inactive account'),el('small','Account ID · '+x.id));
-    if(x.role==='staff'&&x.id!==user.uid)action(body,'Reset PIN / password',()=>manageAccount(x,'reset'),'wide');
-    if(['staff','pending','removing'].includes(x.role)&&x.id!==user.uid)action(body,x.role==='removing'?'Retry deletion':'Delete staff',()=>manageAccount(x,'delete'),'wide danger');
+    if(['staff','pending','removing'].includes(x.role)&&x.id!==user.uid)action(body,x.role==='removing'?'Retry deletion':'Delete staff',()=>deleteStaff(x),'wide danger');
     if(pending){
      action(body,'Activate staff',()=>confirmBox('Activate staff?',x.name+' will have access to the shared calendar and can request leave.','Activate',async()=>{
       if(!cloud||!admin)throw Error('Sign in as a team administrator.');
