@@ -406,7 +406,10 @@ async function showCode(){
  }
  const code=doc.data().code,p=open('Team code');
  p.append(el('p','Share privately with staff for registration. Regular sign-in only needs a name and PIN.'),el('h2',code));
- action(p,'Copy code',async()=>{await navigator.clipboard.writeText(code);$('error').textContent='Copied'});
+ const invite=new URL('https://bila-cuti.web.app/');invite.searchParams.set('join',code);
+ action(p,'Share team link',async()=>{if(navigator.share){try{await navigator.share({title:'Bila Cuti?',url:invite.href})}catch(e){if(e.name!=='AbortError')throw e}}else{await navigator.clipboard.writeText(invite.href);$('error').textContent='Invitation link copied'}});
+ action(p,'Copy invitation link',async()=>{await navigator.clipboard.writeText(invite.href);$('error').textContent='Invitation link copied'},'wide');
+ action(p,'Copy code',async()=>{await navigator.clipboard.writeText(code);$('error').textContent='Copied'},'wide');
  action(p,code.length!==6?'Change to 6 characters':'Change code',()=>confirmBox('Change team code?','A new 6-character code will replace the old one for registration. Current members keep access.','Change code',async()=>{
   try{await sdk.setDoc(r,{code:newTeamCode(code)})}catch(e){if(e.code==='permission-denied')throw Error('Publish the updated Firestore rules before changing the team code.');throw e}await showCode()
  }),'wide');
@@ -525,6 +528,7 @@ async function logout(){
  stops.forEach(stop=>stop());stops=[];cloud=user=null;team=[];bookings=[];people=[];
  delete localStorage.bcTeam;admin=false;modal.close();$('front').hidden=false;login(false);if(auth)await sdk.signOut(auth)
 }
+const inviteCode=(()=>{const code=(new URLSearchParams(location.search).get('join')||'').trim().toUpperCase();return /^[A-Z0-9]{6}$/.test(code)?code:''})();
 function login(register,legacy=false){
  const p=$('signin');p.replaceChildren();$('frontError').textContent='';
  p.append(el('h2',legacy?'Switch to a 6-digit PIN':register?'Register':'Sign in'));
@@ -533,7 +537,7 @@ function login(register,legacy=false){
  const previous=legacy?field(p,'Previous password','password',''):null;
  const pin=pinField(p,legacy?'New 6-digit PIN':'6-digit PIN',register||legacy);
  const repeat=register||legacy?pinField(p,'Confirm PIN',true):null;
- const join=register?field(p,'Team code','text',''):null;
+ const join=register?field(p,'Team code','text',inviteCode):null;
  if(join){join.placeholder='6-character team code';join.autocomplete='off'}
  const button=action(p,legacy?'Save PIN and sign in':register?'Register':'Sign in',async()=>{
   const name=n.value.trim().replace(/\s+/g,' ').toUpperCase(),pass=pin.value;
@@ -584,7 +588,7 @@ async function connect(account,name,code){
   if(!code){
    const p=open('Join the team');
    p.append(el('p','Your sign-in is saved. Enter the current team code. If it fails, check the code and published rules.'));
-   const input=field(p,'Team code','text','');
+   const input=field(p,'Team code','text',inviteCode);
    action(p,'Join now',async()=>{if(!input.value.trim())throw Error('Enter your team code.');await connect(account,name,input.value)});
    action(p,'Back to sign-in',logout,'wide');return
   }
@@ -670,7 +674,7 @@ async function connect(account,name,code){
 if(localStorage.bcTeam){
  $('signin').append(el('p','Restoring your session…'));
  init().then(()=>auth.currentUser?connect(auth.currentUser,localStorage.bcAlias):logout()).catch(()=>{login(false);$('frontError').textContent='Unable to restore your session. Please sign in again.'})
-}else login(false);
+}else login(!!inviteCode);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
 </script></html>
 
