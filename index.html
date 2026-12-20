@@ -1,4 +1,275 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bila Cuti? TEST</title><style>*{box-sizing:border-box}body{margin:0;background:#fcfaf6;color:#28252a;font:16px system-ui}header,nav{background:white;padding:16px;display:flex;align-items:center;justify-content:space-between}header strong{color:#b41660;font-size:26px;border-bottom:3px solid #29c5c6}main{max-width:1100px;margin:auto;padding:16px 12px 100px}section{background:white;border:1px solid #ddd;border-top:4px solid #42c4c5;border-radius:22px;padding:12px;margin-bottom:16px}button,input,select{font:inherit;border:1px solid #ddd;border-radius:12px;padding:10px;background:white;color:inherit}button{cursor:pointer}.primary{background:#b41660;color:white;border:0}h2{margin:0;font-size:20px}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.day{min-height:75px;padding:5px 2px;text-align:center;border-radius:10px;border:0;overflow:hidden}.selected{background:#b41660;color:white}.weekend{background:#f4f2ef}.weekday{text-align:center;font-size:12px;color:#777}.tag{display:block;background:#dff7f5;color:#176d72;border-radius:5px;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}.holiday{background:#ffead8;color:#9a5420}nav{position:fixed;bottom:0;left:0;right:0;box-shadow:0 -1px 8px #0001;justify-content:space-around}nav button{border:0;font-size:12px;padding:5px}nav span{display:block;font-size:24px}dialog{border:0;border-radius:22px;width:min(92vw,460px);padding:20px}dialog::backdrop{background:#0006}label{display:block;margin:12px 0 4px}input,select{width:100%}.notice{font-size:13px;color:#87551c;background:#fff0d7;padding:10px;border-radius:10px}.dark{background:#202027;color:#eee}.dark section,.dark header,.dark nav,.dark button,.dark dialog,.dark input{background:#30303a;color:#eee}.dark .selected,.dark .primary{background:#b41660;color:white}@media(min-width:800px){.layout{display:grid;grid-template-columns:2fr 1fr;gap:16px}.day{min-height:100px}} 
-:root{--ink:#172554;--main:#2456A6;--accent:#27B8C5;--soft:#A6E5E8;--bg:#F5F8FC}body{background:var(--bg);color:var(--ink);font-size:14px}header{position:sticky;top:0;z-index:2;padding:10px 14px;box-shadow:0 2px 12px #1725540a}header strong{color:var(--ink);border-color:var(--accent);font-size:23px}header button{border:0;background:var(--bg)}main{padding:10px 10px 90px}section{border:1px solid #dce3ee;border-top:3px solid var(--accent);border-radius:18px;padding:10px;box-shadow:0 3px 12px #17255408}h2{font-size:17px}.grid{gap:3px}.day{min-height:59px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:7px 2px;font-size:13px}.tag{max-width:100%;width:100%;background:var(--soft);color:var(--ink);font-size:10px;padding:2px}.holiday{background:#ffead8;color:#9a5420}.selected,.primary{background:var(--main);color:white}.weekend{background:var(--bg)}nav{padding:7px 8px max(8px,env(safe-area-inset-bottom));gap:5px}nav button{flex:1;background:transparent;color:var(--ink);font-size:11px}nav button span{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;margin:0 auto 4px}nav button svg,header svg{width:21px;height:21px}nav .primary{background:transparent;color:var(--ink)}nav .primary span{background:var(--main);color:white;width:44px;height:44px}dialog{color:var(--ink);padding:16px;box-shadow:0 12px 50px #0003}dialog p{padding:9px 0;border-bottom:1px solid #ddd;margin:0} .dark .selected,.dark .primary{background:var(--main)}.dark nav .primary{background:transparent}.dark nav button{color:#eee}.dark .weekend{background:#373945}.dark header strong{color:#eee}.themechoice{display:flex;align-items:center;justify-content:space-between;width:100%;margin:7px 0;gap:8px}.swatches{display:flex}.swatches i{width:19px;height:23px;display:block}.notice{font-size:11px;padding:6px;margin:6px 0} @media(min-width:800px){.day{min-height:85px}}
-</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#172554"><link rel="icon" href="./icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><header><strong>Bila Cuti?</strong><span>TEST</span><div><button id="palette" aria-label="Themes">◉</button> <button id="theme" aria-label="Dark mode">☾</button></div></header><main><div class="bar"><h1 style="font-size:24px">Staff calendar</h1><button id="today">Today</button></div><p>Kuala Lumpur</p><p class="notice">Interface test only. Dummy data stays on this device. No cloud sync or authentication. Do not enter real staff data.</p><div class="layout"><section><div class="bar"><button id="prev">‹</button><h2 id="month"></h2><button id="next">›</button></div><div class="grid" id="calendar"></div></section><section><h2 id="selected"></h2><div id="details"></div></section></div></main><nav><button id="home"><span>🗓️</span>Calendar</button><button id="mine"><span>📋</span>My Cuti</button><button class="primary" id="book"><span>＋</span>Book</button><button id="staff"><span>👥</span>Staff</button><button id="more"><span>⚙️</span>More</button></nav><dialog id="modal"><div class="bar"><h2 id="title"></h2><button id="close">✕</button></div><div id="body"></div></dialog><script>
-const $=id=>document.getElementById(id),modal=$('modal');let date=new Date(),selected=key(date),people=JSON.parse(localStorage.getItem('bc-test-people')||'["AISYAH","AMIR","FARAH"]'),bookings=JSON.parse(localStorage.getItem('bc-test-bookings')||'[]');function key(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}function save(){localStorage.setItem('bc-test-people',JSON.stringify(people));localStorage.setItem('bc-test-bookings',JSON.stringify(bookings));render()}function el(tag,txt,cls){let e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}function render(){let y=date.getFullYear(),m=date.getMonth();$('month').textContent=date.toLocaleDateString('en-GB',{month:'long',year:'numeric'});let g=$('calendar');g.replaceChildren();['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(w=>g.append(el('div',w,'weekday')));let offset=(new Date(y,m,1).getDay()+6)%7;for(let i=0;i<offset;i++)g.append(el('div',''));for(let n=1;n<=new Date(y,m+1,0).getDate();n++){let k=key(new Date(y,m,n)),b=el('button',String(n),'day '+(k===selected?'selected':(n+offset-1)%7>=5?'weekend':''));b.onclick=()=>{selected=k;render()};if(m===11&&n===25)b.append(el('span','Christmas','tag holiday'));bookings.filter(x=>x.start<=k&&x.end>=k).forEach(x=>b.append(el('span',x.name,'tag')));g.append(b)}$('selected').textContent=selected.split('-').reverse().join('/');let list=$('details');list.replaceChildren();let matches=bookings.filter(x=>x.start<=selected&&x.end>=selected);if(!matches.length)list.append(el('p','No staff leave booked.'));matches.forEach(x=>{let p=el('p',x.name+' · '+x.type+' '),b=el('button','Cancel');b.onclick=()=>{if(confirm('Cancel sample booking?')){bookings=bookings.filter(z=>z.id!==x.id);save()}};p.append(b);list.append(p)})}function open(title){$('title').textContent=title;$('body').replaceChildren();modal.showModal();return $('body')}function field(parent,label,type,value){parent.append(el('label',label));let i=document.createElement('input');i.type=type;i.value=value||'';parent.append(i);return i}function action(parent,label,fn){let b=el('button',label,'primary');b.style.marginTop='16px';b.onclick=fn;parent.append(b)}$('book').onclick=()=>{let p=open('Book Cuti'),s=document.createElement('select');people.forEach(n=>s.add(new Option(n,n)));p.append(el('label','Staff name'),s);let a=field(p,'From','date',selected),b=field(p,'Until','date',selected),t=document.createElement('select');['Annual leave','Cuti Ganti','Other'].forEach(n=>t.add(new Option(n,n)));p.append(el('label','Leave type'),t);action(p,'Save booking',()=>{if(!s.value||!a.value||!b.value||a.value>b.value)return alert('Check booking details');if(bookings.some(x=>x.name===s.value&&x.start<=b.value&&x.end>=a.value))return alert('Overlapping booking');bookings.push({id:crypto.randomUUID(),name:s.value,start:a.value,end:b.value,type:t.value});save();modal.close()})};$('staff').onclick=()=>{let p=open('Sample staff');people.forEach(n=>p.append(el('p',n)));let i=field(p,'Register sample name','text','');i.oninput=()=>i.value=i.value.toUpperCase();action(p,'Register',()=>{let n=i.value.trim().replace(/\s+/g,' ');if(!n||people.includes(n))return alert('Enter a unique name');people.push(n);save();modal.close()})};$('mine').onclick=()=>{let p=open('Sample bookings');bookings.forEach(x=>p.append(el('p',x.name+' · '+x.start.split('-').reverse().join('/')+' — '+x.end.split('-').reverse().join('/'))))};$('more').onclick=()=>{let p=open('Test settings');p.append(el('p','Cloud authentication and admin permissions are not enabled.'));action(p,'Reset sample data',()=>{if(confirm('Reset local sample data?')){people=['AISYAH','AMIR','FARAH'];bookings=[];save();modal.close()}})};$('close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal)modal.close()};$('prev').onclick=()=>{date=new Date(date.getFullYear(),date.getMonth()-1,1);render()};$('next').onclick=()=>{date=new Date(date.getFullYear(),date.getMonth()+1,1);render()};$('today').onclick=$('home').onclick=()=>{date=new Date();selected=key(date);render()};$('theme').onclick=()=>document.body.classList.toggle('dark');render();const palettes=[["Ocean Blue","#172554","#2456A6","#27B8C5","#A6E5E8","#F5F8FC"],["Sunset","#9B302A","#EF5350","#19B6BF","#FFD166","#FFF8EF"],["Lavender","#30205D","#6941A5","#80DEDF","#DBB5F5","#F9F5FF"],["Rose","#252D60","#A63776","#F43F83","#F8BBD0","#FFF5FA"],["Forest","#174B40","#319477","#65B66B","#CEDC83","#F5FAEF"],["Midnight Gold","#191D49","#303C80","#FFBA08","#358EE7","#F5F6FC"],["Peach & Sage","#23536C","#67948B","#F5B7AD","#B9D5CC","#FFF7EF"]];function applyPalette(n){const p=palettes[n]||palettes[0];['ink','main','accent','soft','bg'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,p[i+1]));localStorage.setItem('bc-palette',n);document.querySelector('meta[name=theme-color]').content=p[1]}applyPalette(Number(localStorage.getItem('bc-palette')||0));$('palette').onclick=()=>{let p=open('Colour theme');palettes.forEach((v,i)=>{let b=el('button',v[0],'themechoice'),sw=el('span','','swatches');v.slice(1).forEach(c=>{let a=el('i','');a.style.background=c;sw.append(a)});b.append(sw);b.onclick=()=>{applyPalette(i);modal.close()};p.append(b)})};[["home","#E0EDFF","#2456A6","<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2\"/>"],["mine","#E9E2FF","#7953BD","<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"3\"/><path d=\"M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4\"/>"],["book","var(--main)","#fff","<path d=\"M12 5v14M5 12h14\"/>"],["staff","#DDF5EC","#238B75","<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5\"/>"],["more","#FFF0D7","#B77A25","<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/>"]].forEach(([id,bg,fg,shape])=>{let a=$(id).querySelector('span');a.style.background=bg;a.style.color=fg;a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>'});if(localStorage.getItem('bc-dark')==='1')document.body.classList.add('dark');$('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('bc-dark',document.body.classList.contains('dark')?'1':'0')};let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});let oldMore=$('more').onclick;$('more').onclick=()=>{oldMore();action($('body'),'Install app',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else alert('Open in Chrome or Safari and choose Install app or Add to Home Screen from the browser menu.')})};if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);</script></html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bila Cuti? · Leave calendar</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#172554"><link rel="icon" href="./icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--text);--text:var(--ink);--paper:white;--line:#e0e7f0;--muted:#586a83}
+body.dark{color-scheme:dark;--text:#eff6ff;--paper:#182439;--line:#334561;--muted:#afc1dd;--bg:#101928!important}
+header{background:linear-gradient(118deg,var(--ink),color-mix(in srgb,var(--main),#092451 35%));color:white;padding:14px 14px 43px}
+main,.wrap,nav{max-width:960px;margin:auto}main{margin-top:-29px;padding:0 10px 120px}
+.row,.bar,nav{display:flex;align-items:center;gap:8px}.bar,nav{justify-content:space-between}
+strong{font-size:24px;letter-spacing:-1px}strong i{color:var(--soft)}small{font-size:12px;color:var(--muted);display:block}header small{color:#fff;opacity:.86}
+button,input,select{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}
+button{cursor:pointer;font-weight:650}button:hover{filter:brightness(.94)}button:disabled{opacity:.6}
+header button{background:#ffffff1c;border-color:#ffffff26;position:relative;padding:9px}
+#count{position:absolute;top:-6px;right:-5px;background:#e83f64;border-radius:20px;min-width:21px;color:white;font-size:12px;padding:2px}
+#count:empty{display:none}
+section,dialog,nav{background:var(--paper);border:1px solid var(--line);border-radius:21px;box-shadow:0 6px 20px #1428560b}
+section{padding:12px;margin-bottom:12px;min-width:0}h2,h3,p{margin:0}h2{font-size:18px;letter-spacing:-.5px}h3{font-size:15px}
+#today{background:var(--bg);font-size:12px}#prev,#next{font-size:22px;line-height:1;width:36px;padding:7px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:9px -5px}
+.weekday{font-size:11px;color:var(--muted);text-align:center;padding:5px 0;font-weight:700}
+.day{display:flex;align-items:center;flex-direction:column;gap:2px;min-height:clamp(63px,9vh,90px);padding:4px 1px;border-radius:11px;font-size:13px;border:1px solid transparent;border-top-color:var(--line)}
+.weekend{background:var(--bg)}.selected{background:var(--ink);color:white;border-color:var(--ink)}.current{box-shadow:inset 0 0 0 2px var(--accent)}
+.Pending{background:#ffedbe;color:#874900}.Approved{background:#cef5e7;color:#00624d}.Rejected,.danger{background:#ffe2e8;color:#ae254a}.holiday{background:#eee6ff;color:#6432af}
+.tag{font-size:clamp(8px,2.3vw,11px);line-height:16px;letter-spacing:-.2px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px}
+#legend{justify-content:space-evenly;flex-wrap:wrap}.chip{font-size:11px;font-weight:700;padding:4px 7px;border-radius:9px;border:0;white-space:nowrap}
+.entry{border-top:1px solid var(--line);margin-top:12px;padding-top:13px;overflow-wrap:anywhere}.avatar{flex:none;display:grid;place-items:center;border-radius:14px;width:38px;height:38px;background:#dbebff;color:#234d91;font-weight:750}
+.flex{flex:1;min-width:0}.actions{display:flex;gap:8px;margin-top:10px}.actions button,.wide{flex:1;width:100%;margin-top:5px}
+.primary{background:var(--ink);color:white;border:0}.yes{background:#00755c;color:white;border:0}
+nav{position:fixed;bottom:0;left:0;right:0;border-radius:24px 24px 0 0;padding:6px 5px max(7px,env(safe-area-inset-bottom));box-shadow:0 -4px 26px #102d5010}
+nav button{flex:1;border:0;font-size:11px;padding:3px}nav span{width:38px;height:36px;display:grid;place-items:center;border-radius:13px;margin:auto auto 3px}
+nav #book span{background:var(--main);width:50px;height:46px;color:white;border-radius:16px;box-shadow:0 4px 12px #152f6426;margin-top:-10px}
+dialog{color:inherit;padding:18px;width:min(430px,94vw);max-height:86dvh}dialog::backdrop{background:#08183488;backdrop-filter:blur(3px)}
+dialog p,#details>p{margin:12px 0;color:var(--muted)}label{display:block;margin:13px 0 5px;font-weight:600}input,select{width:100%;height:46px;font-size:16px}
+.themechoice{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px}.swatches{display:flex}.swatches i{width:20px;height:25px}
+#toast{position:fixed;bottom:102px;background:#14284b;color:white;border-radius:14px;left:50%;transform:translateX(-50%);padding:12px;width:max-content;max-width:92%;text-align:center;pointer-events:none}#toast:empty{display:none}
+#error{color:#df496a;margin-top:8px}svg{display:block;width:22px;height:22px}
+@media(min-width:790px){.layout{display:grid;grid-template-columns:1fr;gap:0;align-items:start}.day{min-height:94px}.tag{font-size:12px;line-height:19px}section{padding:18px}.weekday{font-size:13px}}
+</style>
+<header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
+<main><div class="layout"><section><div class="bar"><div><small>KUALA LUMPUR</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><div class="row" id="legend"></div></section>
+<small id="note"></small></div></main><nav><button id="home"><span></span>Calendar</button><button id="mine"><span></span>My Cuti</button><button id="book"><span></span>Book</button><button id="staff"><span></span>Staff</button><button id="more"><span></span>More</button></nav>
+<dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="body"></div><div role="alert" id="error"></div></dialog><div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id),modal=$('modal');
+function key(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function el(tag,txt,cls){let e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}
+function open(title){$('error').textContent='';$('title').textContent=title;$('body').replaceChildren();modal.showModal();return $('body')}
+const palettes=[["Ocean Blue","#172554","#2456A6","#27B8C5","#A6E5E8","#F5F8FC"],["Sunset","#9B302A","#EF5350","#19B6BF","#FFD166","#FFF8EF"],["Lavender","#30205D","#6941A5","#80DEDF","#DBB5F5","#F9F5FF"],["Rose","#252D60","#A63776","#F43F83","#F8BBD0","#FFF5FA"],["Forest","#174B40","#319477","#65B66B","#CEDC83","#F5FAEF"],["Midnight Gold","#191D49","#303C80","#FFBA08","#358EE7","#F5F6FC"],["Peach & Sage","#23536C","#67948B","#F5B7AD","#B9D5CC","#FFF7EF"]];function applyPalette(n){const p=palettes[n]||palettes[0];['ink','main','accent','soft','bg'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,p[i+1]));localStorage.setItem('bc-palette',n);document.querySelector('meta[name=theme-color]').content=p[1]}applyPalette(Number(localStorage.getItem('bc-palette')||0));$('palette').onclick=()=>{let p=open('Colour theme');palettes.forEach((v,i)=>{let b=el('button',v[0],'themechoice'),sw=el('span','','swatches');v.slice(1).forEach(c=>{let a=el('i','');a.style.background=c;sw.append(a)});b.append(sw);b.onclick=()=>{applyPalette(i);modal.close()};p.append(b)})};[["home","#E0EDFF","#2456A6","<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2\"/>"],["mine","#E9E2FF","#7953BD","<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"3\"/><path d=\"M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4\"/>"],["book","var(--main)","#fff","<path d=\"M12 5v14M5 12h14\"/>"],["staff","#DDF5EC","#238B75","<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5\"/>"],["more","#FFF0D7","#B77A25","<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/>"]].forEach(([id,bg,fg,shape])=>{let a=$(id).querySelector('span');a.style.background=bg;a.style.color=fg;a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>'});if(localStorage.getItem('bc-dark')==='1')document.body.classList.add('dark');$('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('bc-dark',document.body.classList.contains('dark')?'1':'0')};let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+const svg=shape=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">'+shape+'</svg>';
+$('bell').insertAdjacentHTML('afterbegin',svg('<path d="M3 17h18l-2-4V9A7 7 0 0 0 5 9v4Zm7 3q2 3 4 0" fill="#ffc552" stroke="#ffe6ac"/>'));
+$('theme').innerHTML=svg('<path d="M21 14A10 10 0 0 1 10 3a9 9 0 1 0 11 11Z" fill="#ffe08a"/>');
+$('palette').innerHTML=svg('<path d="M12 2a10 10 0 1 0 0 20q3 0 2-3t3-4C25 16 23 2 12 2Z"/><circle cx="7" cy="10" r="1" stroke="#50e2dd"/><circle cx="12" cy="7" r="1" stroke="#ffcc53"/><circle cx="17" cy="10" r="1" stroke="#ff90b4"/>');
+const types=['Annual Leave','Emergency Leave','Cuti Gantian','Cuti Tidak Berekod','MC','Other'],icons={Pending:'◷',Approved:'✓',Rejected:'×'};
+const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Kuala_Lumpur'}), fmt=s=>s.split('-').reverse().join('/');
+let selected=today(), people=[], bookings=[], admin=sessionStorage.bcView!=='staff', user=null, cloud=null, timer, busy=false;
+const read=()=>JSON.parse(localStorage['bc-test-bookings']||'[]').map(x=>({...x,type:({'Cuti Ganti':'Cuti Gantian','Annual leave':'Annual Leave'})[x.type]||x.type,status:x.status||'Pending'}));
+function local(){
+ people=JSON.parse(localStorage['bc-test-people']||'["AISYAH","AMIR","FARAH"]');
+ bookings=read();render()
+}
+function toast(msg){clearTimeout(timer);$('toast').textContent=msg;timer=setTimeout(()=>$('toast').textContent='',4000)}
+function action(p,label,fn,cls='primary wide'){
+ const b=el('button',label,cls);p.append(b);
+ b.onclick=async()=>{if(busy)return;busy=true;b.disabled=true;
+ try{await fn()}catch(e){$('error').textContent=e.message;if(!modal.open)toast(e.message)}
+ finally{busy=false;b.disabled=false}}
+ return b
+}
+function field(p,label,type,value,options){
+ const l=el('label',label),i=el(options?'select':'input','');l.htmlFor=i.id='i'+p.children.length;
+ if(options)options.forEach(v=>i.add(new Option(v,v)));else i.type=type;
+ i.value=value;p.append(l,i);return i
+}
+function confirmBox(title,msg,label,fn){
+ let p=open(title);p.append(el('p',msg));action(p,label,fn);action(p,'Go back',()=>modal.close(),'wide')
+}
+function pending(){return bookings.filter(x=>x.status==='Pending')}
+function badge(s){return el('span',icons[s]+' '+s,'chip '+s)}
+function own(x){return !cloud||x.uid===user.uid}
+function card(p,x,review=false){
+ const box=el('div','','entry'),row=el('div','','row'),info=el('div','','flex');
+ info.append(el('b',x.name),el('small',x.type||'Leave'),el('small',fmt(x.start)+(x.end===x.start?'':' – '+fmt(x.end))));
+ row.append(el('span',x.name.slice(0,2),'avatar'),info,badge(x.status));box.append(row);p.append(box);
+ if(review&&admin&&x.status==='Pending'){
+  const controls=el('div','','actions');box.append(controls);
+  for(const [label,status,cls] of [['Reject','Rejected','danger'],['Approve','Approved','yes']])
+   action(controls,label,()=>confirmBox(label+' request?',x.name+' · '+x.type+' · '+fmt(x.start)+' – '+fmt(x.end),label,async()=>{
+    await change(x,status);inbox()
+   }),cls)
+ }else if(!review&&(admin||own(x))&&x.status!=='Rejected'){
+  action(box,'Cancel booking',()=>confirmBox('Cancel booking?',x.name+' · '+fmt(x.start)+' – '+fmt(x.end),'Confirm cancellation',async()=>{await change(x,null);modal.close()}),'chip danger wide')
+ }
+}
+function inbox(){
+ let p=open(admin?'Review requests':'My requests');
+ let list=admin?pending():bookings.filter(own);
+ if(!list.length)p.append(el('p',admin?'All caught up. No requests waiting.':'No bookings yet.'));
+ list.forEach(x=>card(p,x,true))
+}
+function render(){
+ let d=new Date(selected+'T12:00'),m=d.getMonth(),y=d.getFullYear(),g=$('calendar'),n=pending().length;
+ $('mode').textContent=(cloud?'Team test · ':'Local test · ')+(admin?'Admin':'Staff');
+ $('note').textContent=cloud?'Shared test · '+user.name+' · Sample data only':'This device only · Use sample names. Switch test roles in More.';
+ $('month').textContent=d.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+ $('count').textContent=admin&&n?n:'';
+ $('bell').ariaLabel=admin?n+' pending requests':'My requests';
+ g.replaceChildren();'Mon Tue Wed Thu Fri Sat Sun'.split(' ').forEach(w=>g.append(el('div',w,'weekday')));
+ const off=(new Date(y,m,1).getDay()+6)%7;
+ for(let j=0;j<off;j++)g.append(el('div',''));
+ const matches=k=>bookings.filter(x=>x.start<=k&&x.end>=k);
+ const now=today();
+ for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
+  let k=key(new Date(y,m,j)),b=el('button',String(j),'day '+(k===selected?'selected':(j+off-1)%7>=5?'weekend':'')+(k===now?' current':''));
+  let list=matches(k);b.onclick=()=>{selected=k;render();dayView(k)};
+  b.ariaLabel=fmt(k)+' '+list.map(x=>x.name+' '+x.status).join(', ');
+  if(m===11&&j===25)b.append(el('span','Xmas','tag holiday'));
+  list.forEach(x=>b.append(el('span',icons[x.status]+' '+x.name,'tag '+x.status)));
+  g.append(b)
+ }
+ $('legend').replaceChildren(...Object.keys(icons).map(badge));
+}
+function dayView(k){
+ let p=open(fmt(k)),list=bookings.filter(x=>x.start<=k&&x.end>=k);
+ if(!list.length)p.append(el('p','No bookings for this date.'));
+ list.forEach(x=>card(p,x,admin&&x.status==='Pending'));
+ action(p,'＋ Book this date',book)
+}
+function update(list){
+ const old=new Set(bookings.map(x=>x.id));bookings=list;render();
+ if(admin&&pending().some(x=>!old.has(x.id)))toast('New leave request · Tap the bell to review');
+ if(modal.open&&$('title').textContent==='Review requests')inbox()
+}
+window.addEventListener('storage',e=>{if(!cloud&&e.key==='bc-test-bookings')update(read());if(!cloud&&e.key==='bc-test-people')local()});
+function save(list){localStorage['bc-test-bookings']=JSON.stringify(list);update(list)}
+async function change(x,status){
+ if(status&&!admin)throw Error('Admin access required');
+ if(cloud)await cloud.change(x,status);
+ else {
+  const list=read(),item=list.find(v=>v.id===x.id);
+  if(!item||item.status!==x.status)throw Error('Request already changed. Reopen the list.');
+  if(status)item.status=status;
+  save(status?list:list.filter(v=>v.id!==x.id))
+ }
+ toast(status||'Booking cancelled')
+}
+function book(){
+ const p=open('Book leave'),s=field(p,'Staff name','',cloud?user.name:people[0],cloud?[user.name]:people),
+ t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
+ a.onchange=()=>{b.min=a.value;if(b.value<a.value)b.value=a.value};
+ p.append(el('p','Your request will be pending until an admin reviews it.'));
+ action(p,'Submit request',async()=>{
+  const x={id:crypto.randomUUID(),name:s.value,type:t.value,start:a.value,end:b.value,status:'Pending'};
+  if(!x.name||!x.start||!x.end||x.end<x.start)throw Error('Check the name and dates.');
+  const list=cloud?bookings:read();
+  if(list.some(v=>v.name===x.name&&v.status!=='Rejected'&&v.start<=x.end&&v.end>=x.start))throw Error('This staff member already has a booking on these dates.');
+  selected=x.start;
+  if(cloud)await cloud.add(x);else save([x,...list]);
+  modal.close();toast('Request submitted · Pending approval')
+ })
+}
+$('staff').onclick=()=>{
+ let p=open('Staff');
+ people.forEach(n=>p.append(el('p',n)));
+ if(cloud)return;
+ let i=field(p,'New sample name','text','');i.maxLength=60;i.style.textTransform='uppercase';
+ action(p,'Register',()=>{let n=i.value.trim().replace(/\s+/g,' ').toUpperCase();if(!n||people.includes(n))throw Error('Enter a unique name.');
+ people.push(n);localStorage['bc-test-people']=JSON.stringify(people);modal.close()})
+};
+$('mine').onclick=()=>{let p=open(cloud?'My Cuti':'Sample bookings');bookings.filter(own).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p','No bookings yet.'))};
+$('bell').onclick=inbox;$('book').onclick=book;
+$('close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target!==modal||!e.detail)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()};
+for(let [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{let d=new Date(selected+'T12:00');selected=key(new Date(d.getFullYear(),d.getMonth()+step,1));render()};
+$('today').onclick=$('home').onclick=()=>{selected=today();render()};
+$('more').onclick=()=>{
+ let p=open('More');
+ if(!cloud){
+  p.append(el('p','Local preview · Anyone can switch roles here. Use dummy data only.'));
+  action(p,admin?'Switch to staff view':'Switch to admin view',()=>{admin=!admin;sessionStorage.bcView=admin?'admin':'staff';render();modal.close()});
+  action(p,'Team sign-in',()=>login(false),'wide');
+  action(p,'Reset sample data',()=>confirmBox('Reset sample data?','This clears all local sample bookings and added names.','Reset',()=>{localStorage.removeItem('bc-test-people');save([]);local();modal.close()}),'wide danger')
+ }else action(p,'Sign out',logout);
+ action(p,'Install app',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else p.append(el('p','Use the browser menu to install or add to your home screen.'))},'wide')
+};
+let sdk,auth,db,team=[],stops=[];
+async function init(){
+ if(db)return;
+ const base='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
+ const [app,a,f]=await Promise.all(['app','auth','firestore'].map(k=>import(base+k+'.js')));
+ sdk={...a,...f};
+ const instance=app.initializeApp({apiKey:'AIzaSyD4aPy2VyuPAIJ01ZmXe64hbIOBnAvfbiw',authDomain:'bila-cuti.firebaseapp.com',projectId:'bila-cuti',appId:'1:404785245762:web:4d91d27de0f72b5f36c7db'});
+ auth=a.getAuth(instance);db=f.getFirestore(instance);await auth.authStateReady()
+}
+const ref=(path,id)=>sdk.doc(db,path,id);
+async function logout(){
+ stops.forEach(stop=>stop());stops=[];cloud=user=null;team=[];bookings=[];people=[];
+ delete localStorage.bcTeam;admin=sessionStorage.bcView!=='staff';modal.close();local();if(auth)await sdk.signOut(auth)
+}
+function login(register){
+ const p=open(register?'Join test team':'Team sign-in');
+ p.append(el('p','Firebase test accounts only. Use a sample name and a unique test PIN. Admins should use a longer password.'));
+ let n=field(p,'Name','text',localStorage.bcAlias||''),pin=field(p,'6-digit PIN or admin password','password','');
+ n.style.textTransform='uppercase';pin.autocomplete=register?'new-password':'current-password';
+ const repeat=register?field(p,'Confirm PIN or password','password',''):null;
+ let button=action(p,register?'Register':'Sign in',async()=>{
+  const name=n.value.trim().replace(/\s+/g,' ').toUpperCase(),pass=pin.value;
+  if(!name||name.length>60||(!/^\d{6}$/.test(pass)&&pass.length<12)||repeat&&pass!==repeat.value)throw Error('Check the name and PIN. Longer passwords need 12 characters.');
+  $('error').textContent='Connecting…';
+  await init();
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(name));
+  const email=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')+'@staff.bila-cuti.invalid';
+  try{
+   const credential=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email,pass);
+   localStorage.bcAlias=name;
+   await connect(credential.user,name)
+  }catch(e){pin.value='';throw Error(e.code==='permission-denied'?'Team access blocked. Check Firestore rules.':e.code==='auth/too-many-requests'?'Too many attempts. Try again later.':'Check the name, PIN and connection. Use sign-in for existing accounts.')}
+ });
+ if(!register)pin.oninput=()=>{if(/^\d{6}$/.test(pin.value)&&n.value.trim())button.click()};
+ action(p,register?'Back to sign-in':'Register a test account',()=>login(!register),'wide')
+}
+async function connect(account,name){
+ const uid=account.uid,member=ref('bcMembers',uid),snap=await sdk.getDocFromServer(member);
+ if(!snap.exists())await sdk.setDoc(member,{name,role:'pending'});
+ const profile=snap.data();
+ if(!['staff','admin'].includes(profile?.role)){
+  let p=open('Awaiting activation');p.append(el('p','Ask an admin to activate this test account, then sign in again.'),el('small','Account ID · '+uid));action(p,'Return to local preview',logout);return
+ }
+ admin=profile.role==='admin';user={uid,name:profile.name};localStorage.bcTeam='1';
+ let data=[],details={},ready=false;
+ function merge(){
+  let list=data.map(x=>({...x,type:details[x.id]}));
+  if(!ready){bookings=list;render();ready=true}else update(list)
+ }
+ const failed=()=>{logout();toast('Team connection failed. Returned to local preview.')};
+ const watch=(q,fn)=>stops.push(sdk.onSnapshot(q,{includeMetadataChanges:true},s=>{if(!s.metadata.hasPendingWrites)fn(s)},failed));
+ cloud={
+  async add(x){
+   const {id,type,...item}=x,b=sdk.writeBatch(db);
+   b.set(ref('bcLeave',id),{...item,uid,created:sdk.serverTimestamp()});
+   b.set(ref('bcTypes',id),{uid,type});await b.commit()
+  },
+  async change(x,status){
+   const r=ref('bcLeave',x.id);
+   if(status)return sdk.updateDoc(r,{status,by:uid});
+   const b=sdk.writeBatch(db);b.delete(r);b.delete(ref('bcTypes',x.id));await b.commit()
+  }
+ };
+ modal.close();bookings=[];people=[];render();
+ const typesRef=sdk.collection(db,'bcTypes');
+ watch(admin?typesRef:sdk.query(typesRef,sdk.where('uid','==',uid)),s=>{
+  details=Object.fromEntries(s.docs.map(d=>[d.id,d.data().type]));merge()
+ });
+ watch(sdk.collection(db,'bcMembers'),s=>{
+  team=s.docs.map(d=>({...d.data(),id:d.id}));
+  if(team.find(x=>x.id===uid)?.role!==profile.role)return failed();
+  people=team.filter(x=>x.role!=='pending').map(x=>x.name);
+ });
+ watch(sdk.query(sdk.collection(db,'bcLeave'),sdk.orderBy('created','desc')),s=>{
+  data=s.docs.map(d=>({...d.data(),id:d.id}));merge();
+  $('mode').textContent='Team test · '+(admin?'Admin':'Staff')+(s.metadata.fromCache?' · Offline':' · Live')
+ });
+ stops.push(sdk.onAuthStateChanged(auth,a=>{if(a?.uid!==uid)failed()}))
+}
+let localStaff=$('staff').onclick;
+$('staff').onclick=()=>{
+ if(!cloud)return localStaff();
+ const p=open('Team');
+ team.forEach(x=>{
+  if(x.role==='pending'&&!admin)return;
+  p.append(el('p',x.name+' · '+x.role));
+  if(x.role==='pending')action(p,'Activate '+x.name,async()=>{await sdk.updateDoc(ref('bcMembers',x.id),{role:'staff'});modal.close()})
+ })
+};
+local();
+if(localStorage.bcTeam) init().then(()=>auth.currentUser?connect(auth.currentUser,localStorage.bcAlias):logout()).catch(()=>toast('Team unavailable · Local preview only'));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
+</script></html>
