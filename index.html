@@ -48,11 +48,30 @@ dialog p,#details>p{margin:12px 0;color:var(--muted)}label{display:block;margin:
 .tag.tone3{background:#fce0ed;color:#923263}
 #notice{display:block;width:100%;text-align:left;margin-bottom:12px}
 #notice:empty{display:none}
+#staff{position:relative}
+#waiting:not(:empty){position:absolute;top:0;left:56%;border-radius:16px;padding:2px 6px;background:#c52050;color:white;font-style:normal}
+.member{border:1px solid var(--line);border-radius:15px;margin-top:9px;padding:10px;overflow-wrap:anywhere}
+.member summary{display:flex;align-items:center;cursor:pointer;gap:8px;font-weight:650;list-style:none}
+.member summary::-webkit-details-marker{display:none}
+.member summary:after{content:"";width:7px;height:7px;flex:none;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px auto}
+.member[open] summary:after{transform:rotate(225deg);margin-bottom:0}
+.member[open]{border-color:var(--accent)}
+.memberBody{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.memberBody small,.stats{margin:8px 0}
+.neutral{background:#e7eaff;color:#423f8b}
+body:has(#front:not([hidden])) :is(header,main,nav){display:none}
+#front:not([hidden]){min-height:100dvh;display:grid;place-items:center;background:linear-gradient(155deg,var(--ink),var(--main));padding:20px}
+.welcome{background:var(--paper);width:min(100%,390px);border-radius:26px;padding:24px;box-shadow:0 12px 45px #07122f40}
+.welcome h1{margin:6px 0 0;font-size:28px;letter-spacing:-1px}
+.welcome>img{float:right;width:54px;height:54px}
+#signin{margin-top:22px}
+#signin .primary{margin-top:18px}
+#frontError{color:#cc3c58;margin-top:10px}
 </style>
-<header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
+<div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
 <main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><small style="text-align:center">Pending and approved leave · Tap a date for status</small></section>
 <section id="tasks" hidden></section>
-<small id="note"></small></div></main><nav><button id="home"><span></span>Calendar</button><button id="mine"><span></span>My Cuti</button><button id="book"><span></span>Book</button><button id="staff"><span></span>Staff</button><button id="more"><span></span>More</button></nav>
+<small id="note"></small></div></main><nav><button id="home"><span></span>Calendar</button><button id="mine"><span></span>My Cuti</button><button id="book"><span></span>Book</button><button id="staff"><span></span><b id="staffLabel">Staff</b><i id="waiting"></i></button><button id="more"><span></span>More</button></nav>
 <dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="body"></div><div role="alert" id="error"></div></dialog><div id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id),modal=$('modal');
@@ -66,17 +85,13 @@ $('theme').innerHTML=svg('<path d="M21 14A10 10 0 0 1 10 3a9 9 0 1 0 11 11Z" fil
 $('palette').innerHTML=svg('<path d="M12 2a10 10 0 1 0 0 20q3 0 2-3t3-4C25 16 23 2 12 2Z"/><circle cx="7" cy="10" r="1" stroke="#50e2dd"/><circle cx="12" cy="7" r="1" stroke="#ffcc53"/><circle cx="17" cy="10" r="1" stroke="#ff90b4"/>');
 const types=['Annual Leave','Emergency Leave','Cuti Gantian','Cuti Tidak Berekod','MC','Other'],icons={Pending:'◷',Approved:'✓',Rejected:'×'};
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Kuala_Lumpur'}), fmt=s=>s.split('-').reverse().join('/');
-let selected=today(), people=[], bookings=[], admin=sessionStorage.bcView!=='staff', user=null, cloud=null, timer, busy=false;
+let selected=today(), people=[], bookings=[], admin=false, user=null, cloud=null, timer, busy=false;
 const read=()=>JSON.parse(localStorage['bc-test-bookings']||'[]').map(x=>({...x,type:({'Cuti Ganti':'Cuti Gantian','Annual leave':'Annual Leave'})[x.type]||x.type,status:x.status||'Pending'}));
-function local(){
- people=JSON.parse(localStorage['bc-test-people']||'["AISYAH","AMIR","FARAH"]');
- bookings=read();render()
-}
 function toast(msg){clearTimeout(timer);$('toast').textContent=msg;timer=setTimeout(()=>$('toast').textContent='',4000)}
 function action(p,label,fn,cls='primary wide'){
  const b=el('button',label,cls);p.append(b);
  b.onclick=async()=>{if(busy)return;busy=true;b.disabled=true;
- try{await fn()}catch(e){$('error').textContent=e.message;if(!modal.open)toast(e.message)}
+ try{await fn()}catch(e){if(!$('front').hidden&&!modal.open)$('frontError').textContent=e.message;else $('error').textContent=e.message}
  finally{busy=false;b.disabled=false}}
  return b
 }
@@ -106,8 +121,10 @@ let expanded=false;
 function tasks(){
  const box=$('tasks'),list=pending();
  box.replaceChildren();box.hidden=!admin;if(!admin)return;
- const head=el('div','','bar');head.append(el('h2','Action Needed'),el('span',list.length?list.length+' pending':'All caught up','chip '+(list.length?'Pending':'Approved')));
+ const head=el('div','','bar');head.append(el('h2','Action Needed'),el('span',list.length?list.length+' pending':'No leave pending','chip '+(list.length?'Pending':'Approved')));
  box.append(head);
+ const registrations=cloud?team.filter(x=>x.role==='pending').length:0;
+ if(registrations)action(box,'Manage Staff · '+registrations+' awaiting activation',showStaff,'wide');
  list.slice(0,expanded?list.length:1).forEach(x=>card(box,x,true));
  if(list.length>1)action(box,expanded?'Show less':'Show all '+list.length+' requests',()=>{expanded=!expanded;tasks()},'wide')
 }
@@ -137,6 +154,7 @@ function calendarBookings(k){
  return bookings.filter(x=>['Pending','Approved'].includes(x.status)&&x.start<=k&&x.end>=k)
 }
 function render(){
+ staffLabel();refreshDirectory?.();
  let d=new Date(selected+'T12:00'),m=d.getMonth(),y=d.getFullYear(),g=$('calendar'),n=pending().length;
  $('mode').textContent=(cloud?'Team test · ':'Local test · ')+(admin?'Admin':'Staff')+(cloud?connection:admin?'':' · '+sample());
  $('note').textContent=cloud?'Shared test · '+user.name+' · Sample data only':'This device only · Use sample names. Switch test roles in More.';
@@ -177,17 +195,11 @@ function update(list){
  if(admin&&pending().some(x=>!old.has(x.id)))toast('New leave request · Tap the bell to review');
  if(modal.open&&$('title').textContent==='Review requests')inbox()
 }
-window.addEventListener('storage',e=>{if(e.key?.startsWith('bc-read-'))render();if(!cloud&&e.key==='bc-test-bookings')update(read());if(!cloud&&e.key==='bc-test-people')local()});
-function save(list){localStorage['bc-test-bookings']=JSON.stringify(list);update(list)}
+window.addEventListener('storage',e=>{if(e.key?.startsWith('bc-read-')&&cloud)render()});
 async function change(x,status){
  if(!admin&&(!own(x)||status))throw Error('Admin access required');
- if(cloud)await cloud.change(x,status);
- else {
-  const list=read(),item=list.find(v=>v.id===x.id);
-  if(!item||item.status!==x.status)throw Error('Request already changed. Reopen the list.');
-  if(status)item.status=status;
-  save(status?list:list.filter(v=>v.id!==x.id))
- }
+ if(!cloud)throw Error('Sign in again.');
+ await cloud.change(x,status);
  toast(status||'Booking cancelled')
 }
 function shiftDate(k,delta){
@@ -205,7 +217,8 @@ function gaps(x,list,uid){
  return out
 }
 function book(){
- const p=open('Book leave'),locked=cloud?user.name:admin?null:sample();
+ if(!cloud)return;
+ const p=open('Book leave'),locked=user.name;
  const s=field(p,'Staff name','text',locked||people[0],locked?null:people);
  s.readOnly=!!locked;
  const t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
@@ -221,22 +234,111 @@ function book(){
  action(p,'Submit request',async()=>{
   const x=draft();
   if(!x.name||!x.start||!x.end||x.end<x.start)throw Error('Check the name and dates.');
-  const list=cloud?await cloud.current():read();
+  const list=await cloud.current();
   const parts=gaps(x,list,user?.uid);
   if(!parts.length)throw Error('All dates are already pending or approved. No duplicate was added.');
   const rows=parts.map(v=>({...x,...v,id:crypto.randomUUID()}));
-  if(cloud)await cloud.add(rows);else save([...rows,...list]);
+  await cloud.add(rows);
   selected=rows[0].start;render();modal.close();toast('Pending approval · '+parts.map(range).join(', '))
  })
 }
-$('staff').onclick=()=>{
- let p=open('Staff');
- people.forEach(n=>p.append(el('p',n)));
- if(cloud||!admin)return;
- let i=field(p,'New sample name','text','');i.maxLength=60;i.style.textTransform='uppercase';
- action(p,'Register',()=>{let n=i.value.trim().replace(/\s+/g,' ').toUpperCase();if(!n||people.includes(n))throw Error('Enter a unique name.');
- people.push(n);localStorage['bc-test-people']=JSON.stringify(people);modal.close()})
-};
+// Set only to the verified owner-operated deployment.
+const accountService='';
+function manageAccount(x,operation){
+ if(!cloud||!admin||x.id===user.uid||x.role==='admin')return;
+ const reset=operation==='reset',label=reset?'Reset PIN / password':'Delete staff';
+ const p=open(label);
+ p.append(el('h3',x.name));
+ if(!accountService){
+  p.append(el('p','The project owner needs to connect the account service first. No account changes have been made.'));
+  action(p,'Back to Manage Staff',showStaff);return
+ }
+ const total=bookings.filter(v=>v.uid===x.id&&v.end>=today()&&v.status!=='Rejected').length;
+ p.append(el('p',reset?'Set a new six-digit PIN for this staff member. Share it privately.':'This permanently deletes the sign-in and removes leave from today onwards ('+total+' affected requests). Earlier dates stay in history.'));
+ const pin=reset?field(p,'New six-digit PIN','password',''):null;
+ const confirm=field(p,reset?'Confirm new PIN':'Type DELETE to confirm',reset?'password':'text','');
+ if(reset)for(const i of [pin,confirm]){i.maxLength=6;i.inputMode='numeric';i.autocomplete='new-password'}
+ const password=field(p,'Your admin password','password','');password.autocomplete='current-password';
+ action(p,label,async()=>{
+  if(!cloud||!admin||auth.currentUser?.uid!==user.uid)throw Error('Sign in again.');
+  if(reset?(!/^\d{6}$/.test(pin.value)||pin.value!==confirm.value):confirm.value!=='DELETE')throw Error(reset?'Enter two matching six-digit PINs.':'Type DELETE to confirm.');
+  if(!password.value)throw Error('Enter your own admin password.');
+  const caller=auth.currentUser;
+  try{await sdk.reauthenticateWithCredential(caller,sdk.EmailAuthProvider.credential(caller.email,password.value))}
+  catch{throw Error('Admin verification failed. Please sign in again.')}
+  finally{password.value=''}
+  if(!modal.open||!p.contains(confirm))return;
+  const payload={uid:x.id,operation,token:await caller.getIdToken(true)};
+  if(reset){payload.pin=pin.value;pin.value=confirm.value=''}
+  let result;
+  try{
+   const r=await fetch(accountService,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+   result=await r.json()
+  }catch{throw Error('Could not confirm completion. Check the account before retrying.')}
+  if(result.status!=='ok')throw Error(result.status==='retryDelete'?'Access suspended. Retry deletion to complete cleanup.':'Account change could not be confirmed. Check service permissions.');
+  if(cloud&&admin){showStaff();toast(reset?'PIN reset':'Staff account deleted')}
+ },reset?'wide primary':'wide danger');
+ action(p,'Back to Manage Staff',showStaff,'wide')
+}
+
+function staffLabel(){
+ const waiting=team.filter(x=>x.role==='pending').length;
+ $('staffLabel').textContent='Staff';
+ $('staff').title=admin&&cloud?'Manage Staff':'Staff';
+ $('waiting').textContent=admin&&cloud&&waiting?waiting:''
+}
+let refreshDirectory;
+function showStaff(){
+ const manager=!!cloud&&admin;
+ if(!cloud)return;
+ const p=open(manager?'Manage Staff':'Staff directory');
+ if(cloud&&!manager){
+  team.filter(x=>['staff','admin'].includes(x.role)).forEach(x=>p.append(el('p',x.name+' · '+(x.role==='admin'?'Admin':'Staff'))));
+  return
+ }
+ const stats=el('small','','stats'),search=field(p,manager?'Search staff':'Search samples','search','');
+ search.placeholder='Enter a name';
+ const list=el('div','','members');
+ p.append(stats,list);
+ function draw(){
+  const openIds=new Set(Array.from(list.children).filter(d=>d.open).map(d=>d.memberId));
+  list.replaceChildren();
+  const rows=team.filter(x=>x.role!=='deleted');
+  const waiting=rows.filter(x=>x.role==='pending').length;
+  stats.textContent=manager?waiting+' awaiting activation · '+rows.filter(x=>x.role==='staff').length+' staff · '+rows.filter(x=>x.role==='admin').length+' admin':'Sample profiles only';
+  rows.sort((a,b)=>Number(b.role==='pending')-Number(a.role==='pending')||a.name.localeCompare(b.name));
+  for(const x of rows){
+   if(!x.name.toUpperCase().includes(search.value.trim().toUpperCase()))continue;
+   const d=el('details','','member'),summary=el('summary',''),body=el('div','','memberBody');
+   d.memberId=x.id;d.open=openIds.has(x.id);
+   const pending=x.role==='pending',label=({pending:'Pending',admin:'Admin',staff:'Active',sample:'Sample'})[x.role]||'Inactive';
+   summary.append(el('span',x.name.slice(0,2),'avatar'),el('b',x.name,'flex'),el('span',label,'chip '+(pending?'Pending':x.role==='staff'?'Approved':'neutral')));
+   d.append(summary,body);list.append(d);
+   if(manager){
+    body.append(el('b',pending?'Awaiting activation':x.role==='admin'?'Active administrator':x.role==='staff'?'Active staff':'Inactive account'),el('small','Account ID · '+x.id));
+    if(x.role==='staff'&&x.id!==user.uid)action(body,'Reset PIN / password',()=>manageAccount(x,'reset'),'wide');
+    if(['staff','pending','removing'].includes(x.role)&&x.id!==user.uid)action(body,x.role==='removing'?'Retry deletion':'Delete staff',()=>manageAccount(x,'delete'),'wide danger');
+    if(pending){
+     action(body,'Activate staff',()=>confirmBox('Activate staff?',x.name+' will have access to the shared calendar and can request leave.','Activate',async()=>{
+      if(!cloud||!admin)throw Error('Sign in as a team administrator.');
+      await sdk.updateDoc(ref('bcMembers',x.id),{role:'staff'});
+      showStaff();toast(x.name+' activated')
+     }));
+     continue
+    }
+   }
+   const records=bookings.filter(v=>manager?v.uid===x.id:v.name===x.name);
+   body.append(el('small',records.filter(v=>v.status==='Pending').length+' pending · '+records.filter(v=>v.status==='Approved').length+' approved requests'));
+   if(records.length)action(body,'View leave requests',()=>{
+    const page=open(x.name);action(page,'Back to staff',showStaff,'wide');records.forEach(v=>card(page,v,true))
+   },'wide')
+  }
+  if(!list.children.length)list.append(el('p','No matching names.'))
+ }
+ search.oninput=draw;draw();
+ refreshDirectory=()=>{if(modal.open&&search.isConnected)draw()};
+}
+$('staff').onclick=showStaff;
 $('mine').onclick=()=>{let p=open(cloud||!admin?'My Cuti':'Sample bookings');bookings.filter(own).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p','No bookings yet.'))};
 $('bell').onclick=inbox;$('book').onclick=book;
 $('close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target!==modal||!e.detail)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()};
@@ -244,16 +346,8 @@ for(let [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{let d=new Date(
 $('today').onclick=$('home').onclick=()=>{selected=today();render()};
 $('more').onclick=()=>{
  let p=open('More');
- if(!cloud){
-  p.append(el('p','Local preview · Anyone can switch roles here. Use dummy data only.'));
-  if(admin){
-   const chooser=field(p,'Preview staff account','',sample(),people);
-   chooser.onchange=()=>sessionStorage.bcPerson=chooser.value
-  }
-  action(p,admin?'Switch to staff view':'Switch to admin view',()=>{admin=!admin;sessionStorage.bcView=admin?'admin':'staff';render();modal.close()});
-  action(p,'Team sign-in',()=>login(false),'wide');
-  if(admin)action(p,'Reset sample data',()=>confirmBox('Reset sample data?','This clears all local sample bookings and added names.','Reset',()=>{localStorage.removeItem('bc-test-people');save([]);local();modal.close()}),'wide danger')
- }else action(p,'Sign out',logout);
+ if(admin)action(p,'Manage Staff',showStaff);
+ action(p,'Sign out',logout,'wide');
  action(p,'Install app',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else p.append(el('p','Use the browser menu to install or add to your home screen.'))},'wide')
 };
 let sdk,auth,db,team=[],stops=[];
@@ -268,36 +362,37 @@ async function init(){
 const ref=(path,id)=>sdk.doc(db,path,id);
 async function logout(){
  stops.forEach(stop=>stop());stops=[];cloud=user=null;team=[];bookings=[];people=[];
- delete localStorage.bcTeam;admin=sessionStorage.bcView!=='staff';modal.close();local();if(auth)await sdk.signOut(auth)
+ delete localStorage.bcTeam;admin=false;modal.close();$('front').hidden=false;login(false);if(auth)await sdk.signOut(auth)
 }
 function login(register){
- const p=open(register?'Join test team':'Team sign-in');
- p.append(el('p','Firebase test accounts only. Use a sample name and a unique test PIN. Admins should use a longer password.'));
+ const p=$('signin');p.replaceChildren();$('frontError').textContent='';
+ p.append(el('h2',register?'Register':'Sign in'));
  let n=field(p,'Name','text',localStorage.bcAlias||''),pin=field(p,'6-digit PIN or admin password','password','');
  n.style.textTransform='uppercase';pin.autocomplete=register?'new-password':'current-password';
  const repeat=register?field(p,'Confirm PIN or password','password',''):null;
  let button=action(p,register?'Register':'Sign in',async()=>{
   const name=n.value.trim().replace(/\s+/g,' ').toUpperCase(),pass=pin.value;
   if(!name||name.length>60||(!/^\d{6}$/.test(pass)&&pass.length<12)||repeat&&pass!==repeat.value)throw Error('Check the name and PIN. Longer passwords need 12 characters.');
-  $('error').textContent='Connecting…';
+  $('frontError').textContent='Connecting…';
   await init();
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(name));
   const email=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')+'@staff.bila-cuti.invalid';
   try{
    const credential=await (register?sdk.createUserWithEmailAndPassword:sdk.signInWithEmailAndPassword)(auth,email,pass);
    localStorage.bcAlias=name;
-   await connect(credential.user,name)
+   $('frontError').textContent='';await connect(credential.user,name)
   }catch(e){pin.value='';throw Error(e.code==='permission-denied'?'Team access blocked. Check Firestore rules.':e.code==='auth/too-many-requests'?'Too many attempts. Try again later.':'Check the name, PIN and connection. Use sign-in for existing accounts.')}
  });
  if(!register)pin.oninput=()=>{if(/^\d{6}$/.test(pin.value)&&n.value.trim())button.click()};
- action(p,register?'Back to sign-in':'Register a test account',()=>login(!register),'wide')
+ action(p,register?'Back to sign-in':'Register new staff',()=>login(!register),'wide')
 }
 async function connect(account,name){
  const uid=account.uid,member=ref('bcMembers',uid),snap=await sdk.getDocFromServer(member);
  if(!snap.exists())await sdk.setDoc(member,{name,role:'pending'});
  const profile=snap.data();
+ if(['deleted','removing'].includes(profile?.role)){await logout();$('frontError').textContent='Account is no longer active.';return}
  if(!['staff','admin'].includes(profile?.role)){
-  let p=open('Awaiting activation');p.append(el('p','Ask an admin to activate this test account, then sign in again.'),el('small','Account ID · '+uid));action(p,'Return to local preview',logout);return
+  let p=open('Awaiting activation');p.append(el('p','Ask an admin to activate this test account, then sign in again.'),el('small','Account ID · '+uid));action(p,'Back to sign-in',logout);return
  }
  connection='';admin=profile.role==='admin';user={uid,name:profile.name};localStorage.bcTeam='1';
  let data=[],details={},ready=false;
@@ -305,7 +400,7 @@ async function connect(account,name){
   let list=data.map(x=>({...x,type:details[x.id]}));
   if(!ready){bookings=list;render();ready=true}else update(list)
  }
- const failed=()=>{logout();toast('Team connection failed. Returned to local preview.')};
+ const failed=()=>{logout();$('frontError').textContent='Connection or access changed. Sign in again.'};
  const watch=(q,fn)=>stops.push(sdk.onSnapshot(q,{includeMetadataChanges:true},s=>{if(!s.metadata.hasPendingWrites)fn(s)},failed));
  cloud={
   async current(){
@@ -326,7 +421,7 @@ async function connect(account,name){
    const b=sdk.writeBatch(db);b.delete(r);b.delete(ref('bcTypes',x.id));await b.commit()
   }
  };
- modal.close();bookings=[];people=[];render();
+ modal.close();$('signin').replaceChildren();$('front').hidden=true;bookings=[];people=[];render();
  const typesRef=sdk.collection(db,'bcTypes');
  watch(admin?typesRef:sdk.query(typesRef,sdk.where('uid','==',uid)),s=>{
   details=Object.fromEntries(s.docs.map(d=>[d.id,d.data().type]));merge()
@@ -334,7 +429,7 @@ async function connect(account,name){
  watch(sdk.collection(db,'bcMembers'),s=>{
   team=s.docs.map(d=>({...d.data(),id:d.id}));
   if(team.find(x=>x.id===uid)?.role!==profile.role)return failed();
-  people=team.filter(x=>x.role!=='pending').map(x=>x.name);
+  people=team.filter(x=>x.role!=='pending').map(x=>x.name);staffLabel();tasks();refreshDirectory?.();
  });
  watch(sdk.query(sdk.collection(db,'bcLeave'),sdk.orderBy('created','desc')),s=>{
   connection=s.metadata.fromCache?' · Offline':' · Live';data=s.docs.map(d=>({...d.data(),id:d.id}));merge();
@@ -342,17 +437,11 @@ async function connect(account,name){
  });
  stops.push(sdk.onAuthStateChanged(auth,a=>{if(a?.uid!==uid)failed()}))
 }
-let localStaff=$('staff').onclick;
-$('staff').onclick=()=>{
- if(!cloud)return localStaff();
- const p=open('Team');
- team.forEach(x=>{
-  if(x.role==='pending'&&!admin)return;
-  p.append(el('p',x.name+' · '+x.role));
-  if(x.role==='pending')action(p,'Activate '+x.name,async()=>{await sdk.updateDoc(ref('bcMembers',x.id),{role:'staff'});modal.close()})
- })
-};
-local();
-if(localStorage.bcTeam) init().then(()=>auth.currentUser?connect(auth.currentUser,localStorage.bcAlias):logout()).catch(()=>toast('Team unavailable · Local preview only'));
+
+if(localStorage.bcTeam){
+ $('signin').append(el('p','Restoring your session…'));
+ init().then(()=>auth.currentUser?connect(auth.currentUser,localStorage.bcAlias):logout()).catch(()=>{login(false);$('frontError').textContent='Unable to restore your session. Please sign in again.'})
+}else login(false);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
 </script></html>
+
