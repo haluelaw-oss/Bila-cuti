@@ -360,9 +360,9 @@ function book(existing=false,preselect=null){
 }
 function deleteStaff(x){
  if(!cloud||!admin||x.id===user.uid||!['staff','pending','removing','deleted'].includes(x.role))return;
- const label='Delete staff',p=open(label);p.append(el('h3',staffLabelName(x)));
+ const label=x.role==='deleted'?'Retry deletion':'Delete staff',p=open(label);p.append(el('h3',staffLabelName(x)));
  const total=bookings.filter(v=>v.uid===x.id&&v.end>=today()&&v.status!=='Rejected').length;
- p.append(el('p','This removes the staff member from Bila Cuti, blocks access and cancels leave from today onwards ('+total+' affected requests). Earlier dates stay in history. The login will be permanently deleted so the name can register again.'));
+ p.append(el('p',x.role==='deleted'?'Team access is already removed. Verify that the old login has been deleted. Historical leave and any new account are unaffected.':'This removes the staff member from Bila Cuti, blocks access and cancels leave from today onwards ('+total+' affected requests). Earlier dates stay in history. The login will be permanently deleted so the name can register again.'));
  const confirm=field(p,'Type DELETE to confirm','text','');
  const password=pinField(p,'Your 6-digit PIN');
  action(p,label,async()=>{
@@ -433,7 +433,7 @@ function showStaff(){
  function draw(){
   const openIds=new Set(Array.from(list.children).filter(d=>d.open).map(d=>d.memberId));
   list.replaceChildren();
-  const rows=[...offlineProfiles(),...team];
+  const rows=[...offlineProfiles(),...team.filter(x=>!(x.role==='deleted'&&x.authDeleted===true))];
   const waiting=rows.filter(x=>['pending','unregistered'].includes(x.role)).length;
   stats.textContent=manager?waiting+' not joined · '+rows.filter(x=>x.role==='staff').length+' staff · '+rows.filter(x=>x.role==='admin').length+' admin':'Local profiles';
   rows.sort((a,b)=>Number(b.role==='pending')-Number(a.role==='pending')||a.name.localeCompare(b.name));
@@ -607,6 +607,7 @@ async function connect(account,name,code){
    if(profile.role!=='admin'||id===uid)throw Error('Admin access required.');
    const memberRef=ref('bcMembers',id);
    const existing=await sdk.getDocFromServer(memberRef);
+   if(existing.data()?.role==='deleted'&&existing.data()?.authDeleted===true)return;
    if(existing.data()?.role!=='deleted'){
    const cutoff=today(),prior=shiftDate(cutoff,-1);
    await sdk.runTransaction(db,async tx=>{
@@ -630,8 +631,9 @@ async function connect(account,name,code){
     const response=await fetch('https://bila-cuti-api.nurshaidah46.workers.dev/delete-staff',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({uid:id})});
     const result=await response.json();
     if(!response.ok)throw Error('HTTP '+response.status+': '+(result.message||'Backend rejected deletion'));
-    if(result.message!=='Staff login permanently deleted')throw Error('Unexpected response');
+    if(result.authDeleted!==true||result.uid!==id)throw Error('Update the Cloudflare Worker to verify the deleted login.');
    }catch(e){throw Error('Team access removed. Login deletion not confirmed: '+e.message)}
+   try{await sdk.updateDoc(memberRef,{authDeleted:true})}catch(e){throw Error('Login deletion confirmed, but the old profile could not be archived. Publish the updated Firestore rules, then retry deletion.');}
 
   },
   async link(x,person){
