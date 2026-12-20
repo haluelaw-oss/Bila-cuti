@@ -131,6 +131,7 @@ function tasks(){
 function card(p,x,review=false){
  const box=el('div','','entry'),row=el('div','','row'),info=el('div','','flex');
  info.append(el('b',x.name),el('small',x.type||'Leave'),el('small',fmt(x.start)+(x.end===x.start?'':' – '+fmt(x.end))));
+ if(x.bookedBy)info.append(el('small','Booked by '+(team.find(v=>v.id===x.bookedBy)?.name||'admin')));
  row.append(el('span',x.name.slice(0,2),'avatar'),info,badge(x.status));box.append(row);p.append(box);
  if(review&&admin&&x.status==='Pending'){
   const controls=el('div','','actions');box.append(controls);
@@ -189,7 +190,7 @@ function dayView(k){
 function update(list){
  const previous=new Map(bookings.map(x=>[x.id,x.status])),old=previous;bookings=list;render();
  if(!admin){
-  const item=unread().find(x=>previous.get(x.id)==='Pending');
+  const item=unread().find(x=>previous.get(x.id)==='Pending'||(!previous.has(x.id)&&x.bookedBy));
   if(item)toast('Leave '+item.status.toLowerCase()+' · '+range(item))
  }
  if(admin&&pending().some(x=>!old.has(x.id)))toast('New leave request · Tap the bell to review');
@@ -218,28 +219,38 @@ function gaps(x,list,uid){
 }
 function book(){
  if(!cloud)return;
- const p=open('Book leave'),locked=user.name;
- const s=field(p,'Staff name','text',locked||people[0],locked?null:people);
- s.readOnly=!!locked;
+ const p=open('Book leave'),session=cloud,actor=user.uid,isAdmin=admin;
+ const choices=[{id:actor,name:user.name},...(admin?team.filter(x=>x.role==='staff'&&x.id!==actor).sort((a,b)=>a.name.localeCompare(b.name)):[])];
+ const s=field(p,'Staff name','text',isAdmin?actor:user.name,isAdmin?[]:null);
+ if(isAdmin){
+  choices.forEach(x=>s.add(new Option(x.name+(x.id===actor?' (Me)':choices.some(y=>y.id!==x.id&&y.name===x.name)?' · '+x.id.slice(-6):''),x.id)));
+  s.value=actor
+ }else s.readOnly=true;
+ const target=()=>isAdmin?choices.find(v=>v.id===s.value):choices[0];
  const t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
  const hint=el('p','');p.append(hint);
- const draft=()=>({name:locked||s.value,type:t.value,start:a.value,end:b.value,status:'Pending'});
+ const draft=()=>({name:target()?.name,uid:target()?.id,type:t.value,start:a.value,end:b.value,status:isAdmin?'Approved':'Pending'});
  function preview(){
   const x=draft();if(!x.start||!x.end||x.start>x.end){hint.textContent='Check your dates.';return}
-  const parts=gaps(x,bookings,user?.uid);
-  hint.textContent=!parts.length?'Already covered by pending or approved leave.':parts.length===1&&parts[0].start===x.start&&parts[0].end===x.end?'Your request will go to an admin for approval.':'Existing dates stay unchanged. New dates for review · '+parts.map(range).join(', ')
+  const parts=gaps(x,bookings,x.uid);
+  hint.textContent=!parts.length?'Already covered by pending or approved leave.':isAdmin?'Automatically approved for '+x.name+' · '+parts.map(range).join(', '):parts.length===1&&parts[0].start===x.start&&parts[0].end===x.end?'Your request will go to an admin for approval.':'Existing dates stay unchanged. New dates for review · '+parts.map(range).join(', ')
  }
  a.onchange=()=>{b.min=a.value;if(b.value<a.value)b.value=a.value;preview()};
  b.onchange=s.onchange=preview;preview();
- action(p,'Submit request',async()=>{
+ action(p,isAdmin?'Book & approve':'Submit request',async()=>{
   const x=draft();
   if(!x.name||!x.start||!x.end||x.end<x.start)throw Error('Check the name and dates.');
-  const list=await cloud.current();
-  const parts=gaps(x,list,user?.uid);
+  if(session!==cloud||user?.uid!==actor)throw Error('Reopen the booking form.');
+  const list=await session.current(x.uid);
+  const parts=gaps(x,list,x.uid);
   if(!parts.length)throw Error('All dates are already pending or approved. No duplicate was added.');
   const rows=parts.map(v=>({...x,...v,id:crypto.randomUUID()}));
-  await cloud.add(rows);
-  selected=rows[0].start;render();modal.close();toast('Pending approval · '+parts.map(range).join(', '))
+  if(session!==cloud||!modal.open||!p.contains(s)||JSON.stringify(draft())!==JSON.stringify(x))throw Error('Please review your selection.');
+  try{await session.add(rows)}catch(e){
+   if(isAdmin&&e.code==='permission-denied')throw Error('Booking blocked. Check that the latest Firestore rules are published and the staff account is active.');
+   throw e
+  }
+  selected=rows[0].start;render();modal.close();toast((isAdmin?'Approved for '+x.name+' · ':'Pending approval · ')+parts.map(range).join(', '))
  })
 }
 // Set only to the verified owner-operated deployment.
@@ -399,15 +410,19 @@ async function connect(account,name){
  const failed=()=>{logout();$('frontError').textContent='Connection or access changed. Sign in again.'};
  const watch=(q,fn)=>stops.push(sdk.onSnapshot(q,{includeMetadataChanges:true},s=>{if(!s.metadata.hasPendingWrites)fn(s)},failed));
  cloud={
-  async current(){
-   const q=sdk.query(sdk.collection(db,'bcLeave'),sdk.where('uid','==',uid));
+  async current(owner){
+   const q=sdk.query(sdk.collection(db,'bcLeave'),sdk.where('uid','==',owner));
    return (await sdk.getDocsFromServer(q)).docs.map(d=>d.data())
   },
   async add(rows){
    const b=sdk.writeBatch(db);
    for(const {id,type,...item} of rows){
-    b.set(ref('bcLeave',id),{...item,name:profile.name,uid,created:sdk.serverTimestamp()});
-    b.set(ref('bcTypes',id),{uid,type})
+    const direct=profile.role==='admin';
+    const owner=direct?item.uid:uid;
+    const data={...item,uid:owner,created:sdk.serverTimestamp(),status:direct?'Approved':'Pending'};
+    if(direct){data.by=uid;data.bookedBy=uid}else data.name=profile.name;
+    b.set(ref('bcLeave',id),data);
+    b.set(ref('bcTypes',id),{uid:owner,type});
    }
    await b.commit()
   },
@@ -440,4 +455,5 @@ if(localStorage.bcTeam){
 }else login(false);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
 </script></html>
+
 
