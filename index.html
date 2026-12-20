@@ -83,7 +83,9 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 .tag.leave{display:flex;align-items:center;gap:1px;padding:0 2px}.tag.leave .mark{order:1}.tag.leave .mark svg{width:9px;height:9px}
 .leaveName{flex:1;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mark{flex:none;display:inline-flex}.mark svg{width:12px;height:12px}#totals .mark svg{width:15px;height:15px}
-.holidayInfo{padding:10px;margin-top:10px;border-radius:12px;font-weight:650}</style>
+.holidayInfo{padding:10px;margin-top:10px;border-radius:12px;font-weight:650}
+.dayBooking,.dayCancel{display:block;width:100%;height:46px;padding:0 12px;font-size:14px;font-weight:650;border:0;border-radius:12px;margin-top:8px;flex:none}
+</style>
 <div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
 <main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div></section>
 <div id="totals" class="row"></div><section id="tasks" hidden></section>
@@ -156,7 +158,7 @@ function card(p,x,review=false){
     await change(x,status);if(p===$('body')&&pending().some(v=>v.id!==x.id))inbox();else modal.close()
    }),cls)
  }else if(!review&&(admin||own(x))&&x.status!=='Rejected'){
-  action(box,'Cancel booking',()=>confirmBox('Cancel booking?',x.name+' · '+fmt(x.start)+' – '+fmt(x.end),'Confirm cancellation',async()=>{await change(x,null);modal.close()}),'chip danger wide')
+  action(box,'Cancel booking',()=>confirmBox('Cancel booking?',x.name+' · '+fmt(x.start)+' – '+fmt(x.end),'Confirm cancellation',async()=>{await change(x,null);modal.close()}),'danger wide dayCancel')
  }
 }
 function inbox(){
@@ -244,8 +246,13 @@ function dayView(k){
  let p=open(fmt(k)),list=calendarBookings(k);
  if(klHoliday(k))p.append(el('div',klHoliday(k),'holiday holidayInfo'));
  if(!list.length)p.append(el('p','No bookings on this date.'));
+ if(list.length>1)action(p,'＋ Book this date',book,'primary wide dayBooking');
  list.forEach(x=>card(p,x,admin&&x.status==='Pending'));
- action(p,'＋ Book this date',book)
+ if(list.length<=1){
+  const cancel=p.querySelector('.dayCancel');
+  const button=action(cancel?cancel.parentElement:p,'＋ Book this date',book,'primary wide dayBooking');
+  if(cancel)cancel.before(button)
+ }
 }
 function update(list){
  const previous=new Map(bookings.map(x=>[x.id,x.status])),old=previous;bookings=list;render();
