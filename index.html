@@ -367,14 +367,11 @@ function staffLabel(){
  $('waiting').textContent=''
 }
 function newTeamCode(previous=''){
+ const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
  let code;
  do{
-  code='';
-  for(const byte of crypto.getRandomValues(new Uint8Array(16))){
-   if(byte<250)code+=String(byte%10);
-   if(code.length===6)break;
-  }
- }while(code.length!==6||code===previous);
+  code=Array.from(crypto.getRandomValues(new Uint8Array(6)),byte=>alphabet[byte%32]).join('');
+ }while(code===previous||!/[A-Z]/.test(code)||!/[2-9]/.test(code));
  return code
 }
 function normalizeCode(code){return code.replace(/[\s-]/g,'').toUpperCase()}
@@ -391,7 +388,7 @@ async function showCode(){
  const code=doc.data().code,p=open('Team code');
  p.append(el('p','Share privately with staff for registration. Regular sign-in only needs a name and PIN.'),el('h2',code));
  action(p,'Copy code',async()=>{await navigator.clipboard.writeText(code);$('error').textContent='Copied'});
- action(p,code.length!==6?'Change to 6 digits':'Change code',()=>confirmBox('Change team code?','A new 6-digit code will replace the old one for registration. Current members keep access.','Change code',async()=>{
+ action(p,code.length!==6?'Change to 6 characters':'Change code',()=>confirmBox('Change team code?','A new 6-character code will replace the old one for registration. Current members keep access.','Change code',async()=>{
   try{await sdk.setDoc(r,{code:newTeamCode(code)})}catch(e){if(e.code==='permission-denied')throw Error('Publish the updated Firestore rules before changing the team code.');throw e}await showCode()
  }),'wide');
  action(p,'Back to staff',showStaff,'wide')
@@ -508,7 +505,7 @@ function login(register,legacy=false){
  const pin=pinField(p,legacy?'New 6-digit PIN':'6-digit PIN',register||legacy);
  const repeat=register||legacy?pinField(p,'Confirm PIN',true):null;
  const join=register?field(p,'Team code','text',''):null;
- if(join){join.placeholder='6-digit team code';join.autocomplete='off'}
+ if(join){join.placeholder='6-character team code';join.autocomplete='off'}
  const button=action(p,legacy?'Save PIN and sign in':register?'Register':'Sign in',async()=>{
   const name=n.value.trim().replace(/\s+/g,' ').toUpperCase(),pass=pin.value;
   if(!name||name.length>60)throw Error('Enter your name.');
