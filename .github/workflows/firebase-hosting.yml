@@ -1,0 +1,43 @@
+name: Deploy Bila Cuti to Firebase
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bila-cuti-firebase-live
+  cancel-in-progress: false
+
+jobs:
+  hosting:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and check public files
+        run: |
+          node build-hosting.cjs
+          test -s build-bila-cuti/share.png
+          grep -qF 'https://bila-cuti.web.app/share.png' build-bila-cuti/index.html
+      - name: Check Firebase deployment setup
+        id: setup
+        env:
+          CONFIGURED: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BILA_CUTI != '' }}
+        run: |
+          echo "ready=$CONFIGURED" >> "$GITHUB_OUTPUT"
+          if [ "$CONFIGURED" != true ]; then
+            echo "::warning::Hosting skipped. Add FIREBASE_SERVICE_ACCOUNT_BILA_CUTI to Actions secrets and run this workflow."
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then exit 1; fi
+          fi
+      - name: Publish to bila-cuti.web.app
+        if: steps.setup.outputs.ready == 'true'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BILA_CUTI }}
+          projectId: bila-cuti
+          channelId: live
