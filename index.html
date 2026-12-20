@@ -216,6 +216,11 @@ function gaps(x,list,uid){
  if(start<=x.end)out.push({start,end:x.end});
  return out
 }
+function staffLabelName(x){
+ const matches=team.filter(v=>v.name===x.name&&v.role!=='deleted');
+ const index=matches.findIndex(v=>v.id===x.id);
+ return matches.length>1&&index>=0?x.name+' ('+(index+1)+')':x.name
+}
 function book(existing=false,preselect=null){
  existing=existing===true&&admin;
  if(!cloud)return;
@@ -223,7 +228,7 @@ function book(existing=false,preselect=null){
  const choices=[{id:actor,name:user.name},...(admin?team.filter(x=>x.role==='staff'&&x.id!==actor).sort((a,b)=>a.name.localeCompare(b.name)):[])];
  const s=field(p,'Staff name','text',isAdmin?actor:user.name,isAdmin?[]:null);
  if(isAdmin){
-  choices.forEach(x=>s.add(new Option(x.name+(x.id===actor?' (Me)':choices.some(y=>y.id!==x.id&&y.name===x.name)?' · '+x.id.slice(-6):''),x.id)));
+  choices.forEach(x=>s.add(new Option(staffLabelName(x)+(x.id===actor?' (Me)':''),x.id)));
   s.value=preselect||actor
  }else s.readOnly=true;
  const target=()=>isAdmin?choices.find(v=>v.id===s.value):choices[0];
@@ -257,7 +262,7 @@ function book(existing=false,preselect=null){
 }
 function deleteStaff(x){
  if(!cloud||!admin||x.id===user.uid||!['staff','pending','removing'].includes(x.role))return;
- const label='Delete staff',p=open(label);p.append(el('h3',x.name));
+ const label='Delete staff',p=open(label);p.append(el('h3',staffLabelName(x)));
  const total=bookings.filter(v=>v.uid===x.id&&v.end>=today()&&v.status!=='Rejected').length;
  p.append(el('p','This removes the staff member from Bila Cuti, blocks access and cancels leave from today onwards ('+total+' affected requests). Earlier dates stay in history.'));
  const confirm=field(p,'Type DELETE to confirm','text','');
@@ -327,10 +332,10 @@ function showStaff(){
    const d=el('details','','member'),summary=el('summary',''),body=el('div','','memberBody');
    d.memberId=x.id;d.open=openIds.has(x.id);
    const pending=x.role==='pending',label=({pending:'Not joined',admin:'Admin',staff:'Active',sample:'Sample'})[x.role]||'Inactive';
-   summary.append(el('span',x.name.slice(0,2),'avatar'),el('b',x.name,'flex'),el('span',label,'chip '+(pending?'Pending':x.role==='staff'?'Approved':'neutral')));
+   summary.append(el('span',x.name.slice(0,2),'avatar'),el('b',staffLabelName(x),'flex'),el('span',label,'chip '+(pending?'Pending':x.role==='staff'?'Approved':'neutral')));
    d.append(summary,body);list.append(d);
    if(manager){
-    body.append(el('b',pending?'Sign in and enter team code':x.role==='admin'?'Active administrator':x.role==='staff'?'Active staff':'Inactive account'),el('small','Account ID · '+x.id));
+    body.append(el('b',pending?'Sign in and enter team code':x.role==='admin'?'Active administrator':x.role==='staff'?'Active staff':'Inactive account'));
     if(['staff','pending','removing'].includes(x.role)&&x.id!==user.uid)action(body,x.role==='removing'?'Retry deletion':'Delete staff',()=>deleteStaff(x),'wide danger');
     if(pending)continue;
     if(['staff','admin'].includes(x.role)&&(x.role==='staff'||x.id===user.uid))action(body,'Record existing leave',()=>book(true,x.id),'wide');
