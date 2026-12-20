@@ -359,10 +359,10 @@ function book(existing=false,preselect=null){
  })
 }
 function deleteStaff(x){
- if(!cloud||!admin||x.id===user.uid||!['staff','pending','removing'].includes(x.role))return;
+ if(!cloud||!admin||x.id===user.uid||!['staff','pending','removing','deleted'].includes(x.role))return;
  const label='Delete staff',p=open(label);p.append(el('h3',staffLabelName(x)));
  const total=bookings.filter(v=>v.uid===x.id&&v.end>=today()&&v.status!=='Rejected').length;
- p.append(el('p','This removes the staff member from Bila Cuti, blocks access and cancels leave from today onwards ('+total+' affected requests). Earlier dates stay in history.'));
+ p.append(el('p','This removes the staff member from Bila Cuti, blocks access and cancels leave from today onwards ('+total+' affected requests). Earlier dates stay in history. The login will be permanently deleted so the name can register again.'));
  const confirm=field(p,'Type DELETE to confirm','text','');
  const password=pinField(p,'Your 6-digit PIN');
  action(p,label,async()=>{
@@ -375,7 +375,7 @@ function deleteStaff(x){
   finally{password.value=''}
   if(!modal.open||!p.contains(confirm))return;
   await cloud.removeStaff(x.id);
-  if(cloud&&admin){showStaff();toast('Removed from Bila Cuti')}
+  if(cloud&&admin){showStaff();toast('Staff login permanently deleted')}
  },'wide danger');
  action(p,'Back to Manage Staff',showStaff,'wide')
 }
@@ -433,7 +433,7 @@ function showStaff(){
  function draw(){
   const openIds=new Set(Array.from(list.children).filter(d=>d.open).map(d=>d.memberId));
   list.replaceChildren();
-  const rows=[...offlineProfiles(),...team.filter(x=>x.role!=='deleted')];
+  const rows=[...offlineProfiles(),...team];
   const waiting=rows.filter(x=>['pending','unregistered'].includes(x.role)).length;
   stats.textContent=manager?waiting+' not joined · '+rows.filter(x=>x.role==='staff').length+' staff · '+rows.filter(x=>x.role==='admin').length+' admin':'Local profiles';
   rows.sort((a,b)=>Number(b.role==='pending')-Number(a.role==='pending')||a.name.localeCompare(b.name));
@@ -446,7 +446,7 @@ function showStaff(){
    d.append(summary,body);list.append(d);
    if(manager){
     body.append(el('b',x.role==='unregistered'?'Leave record only · No login':pending?'Sign in and enter team code':x.role==='admin'?'Active administrator':x.role==='staff'?'Active staff':'Inactive account'));
-    if(['staff','pending','removing'].includes(x.role)&&x.id!==user.uid)action(body,x.role==='removing'?'Retry deletion':'Delete staff',()=>deleteStaff(x),'wide danger');
+    if(['staff','pending','removing','deleted'].includes(x.role)&&x.id!==user.uid)action(body,['removing','deleted'].includes(x.role)?'Retry deletion':'Delete staff',()=>deleteStaff(x),'wide danger');
     if(pending)continue;
     if(['staff','admin','unregistered'].includes(x.role)&&(x.role==='staff'||x.id===user.uid))action(body,'Record existing leave',()=>book(true,x.id),'wide');
    }
@@ -606,6 +606,8 @@ async function connect(account,name,code){
   async removeStaff(id){
    if(profile.role!=='admin'||id===uid)throw Error('Admin access required.');
    const memberRef=ref('bcMembers',id);
+   const existing=await sdk.getDocFromServer(memberRef);
+   if(existing.data()?.role!=='deleted'){
    const cutoff=today(),prior=shiftDate(cutoff,-1);
    await sdk.runTransaction(db,async tx=>{
     const m=await tx.get(memberRef);
@@ -621,7 +623,16 @@ async function connect(account,name,code){
     else{changes.delete(row.ref);changes.delete(ref('bcTypes',row.id))}
     await changes.commit()
    }
-   await sdk.updateDoc(memberRef,{role:'deleted'})
+   await sdk.updateDoc(memberRef,{role:'deleted'});
+   }
+   try{
+    const token=await auth.currentUser.getIdToken(true);
+    const response=await fetch('https://bila-cuti-api.nurshaidah46.workers.dev/delete-staff',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({uid:id})});
+    if(!response.ok)throw Error('Backend rejected deletion');
+    const result=await response.json();
+    if(result.message!=='Staff login permanently deleted')throw Error('Unexpected response');
+   }catch{throw Error('Team access removed, but login deletion could not be confirmed. Open Manage Staff and retry deletion.')}
+
   },
   async link(x,person){
    if(profile.role!=='admin'||!x.uid.startsWith('pre_'))throw Error('Admin access required.');
