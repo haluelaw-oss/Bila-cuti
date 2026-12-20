@@ -628,10 +628,10 @@ async function connect(account,name,code){
    try{
     const token=await auth.currentUser.getIdToken(true);
     const response=await fetch('https://bila-cuti-api.nurshaidah46.workers.dev/delete-staff',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({uid:id})});
-    if(!response.ok)throw Error('Backend rejected deletion');
     const result=await response.json();
+    if(!response.ok)throw Error('HTTP '+response.status+': '+(result.message||'Backend rejected deletion'));
     if(result.message!=='Staff login permanently deleted')throw Error('Unexpected response');
-   }catch{throw Error('Team access removed, but login deletion could not be confirmed. Open Manage Staff and retry deletion.')}
+   }catch(e){throw Error('Team access removed. Login deletion not confirmed: '+e.message)}
 
   },
   async link(x,person){
