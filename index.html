@@ -68,8 +68,8 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 #signin .primary{margin-top:18px}
 #frontError{color:#cc3c58;margin-top:10px}
 #totals{margin-bottom:12px;justify-content:center}#totals button{display:flex;align-items:center;gap:5px;padding:7px 12px;font-size:12px;border:0;border-radius:20px}
-.tag.leave{display:flex;align-items:center;justify-content:center;gap:2px;padding:0 1px}
-.leaveName{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tag.leave{display:flex;align-items:center;gap:1px;padding:0 2px}.tag.leave .mark{order:1}.tag.leave .mark svg{width:9px;height:9px}
+.leaveName{flex:1;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mark{flex:none;display:inline-flex}.mark svg{width:12px;height:12px}#totals .mark svg{width:15px;height:15px}
 </style>
 <div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
