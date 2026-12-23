@@ -106,7 +106,6 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 .timeRow:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .timeRow>div{min-width:0}.timeRow input{padding:6px;width:100%;min-width:0}
 .timeSummary:not(:empty){margin:7px 0;font-weight:650}
-.slot{display:block;font-size:10px;line-height:14px;font-weight:800;letter-spacing:.35px}
 .bookingTime{display:block;font-size:13px;font-weight:700;margin-top:4px}
 </style>
 <div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
@@ -153,10 +152,10 @@ function unread(){
  return bookings.filter(x=>!x.existing&&x.status!=='Pending'&&!localStorage[seenKey(x)]&&
   (admin?x.uid!==user.uid&&!x.bookedBy&&!x.by&&x.status==='Approved':own(x)&&!!(x.bookedBy||x.by)))
 }
-function timeText(x,short=false){
+function timeText(x){
  const t=x.period;
- if(!t)return short?'':'Full day';
- return short?'HRS':t.from+'–'+t.to
+ if(!t)return 'Full day';
+ return t.from+'–'+t.to
 }
 function validHours(t){
  const valid=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
@@ -255,7 +254,7 @@ function render(){
    const details=$('details');
    details.scrollIntoView({block:details.offsetHeight>window.innerHeight-130?'start':'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   };
-  b.ariaLabel=fmt(k)+' '+list.map(x=>[x.name,visibleType(x),timeText(x)].filter(Boolean).join(' · ')).join(', ');
+  b.ariaLabel=fmt(k)+' '+list.map(x=>[x.name,visibleType(x)].filter(Boolean).join(' · ')).join(', ');
   const holiday=klHoliday(k);
   if(holiday){
    const tag=el('span',shortHoliday(holiday),'tag holiday');
@@ -264,9 +263,8 @@ function render(){
   list.forEach(x=>{
    const type=visibleType(x),code=leaveCodes[type];
    const tag=el('span','','tag leave'+(type?' lt'+code:''));
-   tag.title=[x.name,type,timeText(x)].filter(Boolean).join(' · ');
+   tag.title=[x.name,type].filter(Boolean).join(' · ');
    tag.append(el('span',x.name,'leaveName'));
-   if(x.period)tag.append(el('span',timeText(x,true),'slot'));
    if(type){
     usedTypes.add(type);
     tag.append(el('span',code,'typeCode'))
