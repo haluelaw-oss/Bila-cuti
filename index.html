@@ -431,13 +431,17 @@ function promoteStaff(x){
  });
  action(p,'Cancel',showStaff,'wide')
 }
+// Directory display only. Keep the full team for access checks and leave records.
+function directoryMembers(){
+ return team.filter(x=>!(['admin','staff'].includes(x.role)&&x.name.trim().toUpperCase()==='ECED'))
+}
 let refreshDirectory;
 function showStaff(){
  const manager=!!cloud&&admin;
  if(!cloud)return;
  const p=open(manager?'Manage Staff':'Staff directory');
  if(cloud&&!manager){
-  team.filter(x=>['staff','admin'].includes(x.role)).forEach(x=>p.append(el('p',x.name+' · '+(x.role==='admin'?'Admin':'Staff'))));
+  directoryMembers().filter(x=>['staff','admin'].includes(x.role)).forEach(x=>p.append(el('p',x.name+' · '+(x.role==='admin'?'Admin':'Staff'))));
   return
  }
  action(p,'Record existing leave',()=>book(true),'primary wide');
@@ -449,7 +453,7 @@ function showStaff(){
  function draw(){
   const openIds=new Set(Array.from(list.children).filter(d=>d.open).map(d=>d.memberId));
   list.replaceChildren();
-  const rows=[...offlineProfiles(),...team.filter(x=>!(x.role==='deleted'&&x.authDeleted===true))];
+  const rows=[...offlineProfiles(),...directoryMembers().filter(x=>!(x.role==='deleted'&&x.authDeleted===true))];
   const waiting=rows.filter(x=>['pending','unregistered'].includes(x.role)).length;
   stats.textContent=manager?waiting+' not joined · '+rows.filter(x=>x.role==='staff').length+' staff · '+rows.filter(x=>x.role==='admin').length+' admin':'Local profiles';
   rows.sort((a,b)=>Number(b.role==='pending')-Number(a.role==='pending')||a.name.localeCompare(b.name));
