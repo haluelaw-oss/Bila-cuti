@@ -147,7 +147,7 @@ function tasks(){
 function card(p,x,review=false){
  const box=el('div','','entry'),row=el('div','','row'),info=el('div','','flex');
  info.append(el('b',x.name),el('small',x.type||'Leave'),el('small',fmt(x.start)+(x.end===x.start?'':' – '+fmt(x.end))));
- if(x.existing)info.append(el('small','Previously approved leave'));
+ if(x.existing)info.append(el('small',x.uid.startsWith('pre_')?'Not linked to an account':'Previously approved leave'));
  if(x.bookedBy)info.append(el('small','Booked by '+(team.find(v=>v.id===x.bookedBy)?.name||'admin')));
  row.append(el('span',x.name.slice(0,2),'avatar'),info,badge(x.status));box.append(row);p.append(box);
  if(admin&&x.uid.startsWith('pre_'))action(box,'Link to registered staff',()=>linkLeave(x),'wide');
@@ -196,7 +196,7 @@ function calendarBookings(k){
  return bookings.filter(x=>['Pending','Approved'].includes(x.status)&&x.start<=k&&x.end>=k)
 }
 function render(){
- staffLabel();refreshDirectory?.();
+ staffLabel();refreshDirectory?.();refreshBook?.();
  let d=new Date(selected+'T12:00'),m=d.getMonth(),y=d.getFullYear(),g=$('calendar'),n=pending().length;
  $('mode').textContent=(admin?'Admin':'Staff')+(cloud?connection:' · Offline');
  $('note').textContent='';$('note').hidden=true;
@@ -289,8 +289,10 @@ function staffLabelName(x){
  const index=matches.findIndex(v=>v.id===x.id);
  return matches.length>1&&index>=0?x.name+' ('+(index+1)+')':x.name
 }
+function staffKey(name){return name.trim().replace(/\s+/g,' ').toUpperCase()}
 function offlineProfiles(){
  const names=new Map();
+ for(const x of team)if(x.role==='unregistered'&&x.id.startsWith('pre_'))names.set(x.id,x);
  for(const x of bookings)if(x.uid.startsWith('pre_'))names.set(x.uid,{id:x.uid,name:x.name,role:'unregistered'});
  return [...names.values()]
 }
@@ -311,30 +313,48 @@ function linkLeave(x){
   })
  })
 }
-function book(existing=false,preselect=null){
+let refreshBook;
+function book(existing=false,preselect=null,initialName=''){
  existing=existing===true&&admin;
  if(!cloud)return;
  const p=open(existing?'Record existing leave':'Book leave'),session=cloud,actor=user.uid,isAdmin=admin;
- const choices=[{id:actor,name:user.name},...(admin?team.filter(x=>x.role==='staff'&&x.id!==actor).sort((a,b)=>a.name.localeCompare(b.name)):[])];
- if(existing)choices.push(...offlineProfiles());
+ let choices=[{id:actor,name:user.name}];
+ refreshBook=null;
  const s=field(p,'Staff name','text',isAdmin?actor:user.name,isAdmin?[]:null);
  if(isAdmin){
-  choices.forEach(x=>s.add(new Option(staffLabelName(x)+(x.id===actor?' (Me)':x.role==='unregistered'?' · Not registered':''),x.id)));
-  if(existing)s.add(new Option('＋ Not registered yet','new'));
-  s.value=preselect||actor
+  function populate(value){
+   choices=[{id:actor,name:user.name},...team.filter(x=>x.role==='staff'&&x.id!==actor).sort((a,b)=>a.name.localeCompare(b.name)),...offlineProfiles()];
+   s.replaceChildren();
+   choices.forEach(x=>s.add(new Option(staffLabelName(x)+(x.id===actor?' (Me)':x.role==='unregistered'?' · Not registered':''),x.id)));
+   s.add(new Option('＋ Add unregistered staff','new'));
+   s.value=value
+  }
+  populate(preselect||actor);
+  refreshBook=()=>{
+   if(session!==cloud||!modal.open||!p.contains(s))return;
+   populate(s.value);preview()
+  }
  }else s.readOnly=true;
- const extra=el('div',''),manual=existing?field(extra,'Unregistered staff name','text',''):null;
+ const extra=el('div',''),manual=isAdmin?field(extra,'Unregistered staff name','text',initialName):null;
  const temp='pre_'+crypto.randomUUID();
- if(manual){manual.id='newStaffName';extra.children[0].htmlFor=manual.id;p.append(extra);manual.maxLength=60;manual.style.textTransform='uppercase';extra.hidden=s.value!=='new'}
+ let addName;
+ if(manual){
+  addName=action(p,'＋ Add unregistered staff',()=>{s.value='new';preview();manual.focus()},'wide');
+  extra.append(el('small','This saves a name with the booking. Staff set their own PIN when they register.'));
+  manual.id='newStaffName';extra.children[0].htmlFor=manual.id;p.append(extra);manual.maxLength=60;manual.style.textTransform='uppercase';extra.hidden=s.value!=='new'}
  const target=()=>manual&&s.value==='new'?{id:temp,name:manual.value.trim().replace(/\s+/g,' ').toUpperCase()}:isAdmin?choices.find(v=>v.id===s.value):choices[0];
  const t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
  const hint=el('p','');p.append(hint);
- if(isAdmin&&!existing)action(p,'Record existing leave',()=>book(true,s.value),'wide');
+ 
  if(existing)p.append(el('p','Enter dates already approved before Bila Cuti, including past or upcoming dates. Existing bookings are kept.'));
- const draft=()=>({...existing?{existing:true}:{},name:target()?.name,uid:target()?.id,type:t.value,start:a.value,end:b.value,status:isAdmin?'Approved':'Pending'});
+ function draft(){
+  const person=target();
+  const imported=existing||person?.id?.startsWith('pre_');
+  return {...(imported?{existing:true}:{}),name:person?.name,uid:person?.id,type:t.value,start:a.value,end:b.value,status:isAdmin?'Approved':'Pending'}
+ }
  function preview(){
-  extra.hidden=s.value!=='new';
-  const x=draft();if(!x.name){hint.textContent='No login or PIN will be created.';return}
+  extra.hidden=s.value!=='new';if(manual)addName.hidden=!extra.hidden;
+  const x=draft();if(!x.name){hint.textContent=s.value==='new'?'Enter the staff name.':'Select a staff member.';return}
   if(!x.start||!x.end||x.start>x.end){hint.textContent='Check your dates.';return}
   const parts=gaps(x,bookings,x.uid);
   hint.textContent=!parts.length?'Already covered by pending or approved leave.':isAdmin?'Automatically approved for '+x.name+' · '+parts.map(range).join(', '):parts.length===1&&parts[0].start===x.start&&parts[0].end===x.end?'Your request will go to an admin for approval.':'Existing dates stay unchanged. New dates for review · '+parts.map(range).join(', ')
@@ -343,7 +363,7 @@ function book(existing=false,preselect=null){
  b.onchange=s.onchange=preview;if(manual)manual.oninput=preview;preview();
  action(p,existing?'Save approved leave':isAdmin?'Book & approve':'Submit request',async()=>{
   const x=draft();
-  if(x.uid===temp&&choices.some(v=>v.name===x.name))throw Error('This name is already listed. Select it under Staff name.');
+  if(x.uid===temp&&[...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===x.name))throw Error('This name is already listed. Select the staff member or check their status in Staff.');
   if(!x.name||x.name.length>60||!x.start||!x.end||x.end<x.start)throw Error('Check the name and dates.');
   if(session!==cloud||user?.uid!==actor)throw Error('Reopen the booking form.');
   const list=await session.current(x.uid);
@@ -394,7 +414,7 @@ function newTeamCode(previous=''){
  return code
 }
 function normalizeCode(code){return code.replace(/[\s-]/g,'').toUpperCase()}
-async function showCode(){
+async function showCode(invitedName=''){
  if(!cloud||!admin)return;
  const r=ref('bcSettings','registration');
  let doc=await sdk.getDocFromServer(r);
@@ -407,6 +427,10 @@ async function showCode(){
  const code=doc.data().code,p=open('Team code');
  p.append(el('p','Share privately with staff for registration. Regular sign-in only needs a name and PIN.'),el('h2',code));
  const invite=new URL('https://bila-cuti.web.app/');invite.searchParams.set('join',code);
+ if(invitedName){
+  invite.hash=new URLSearchParams({name:invitedName}).toString();
+  p.append(el('p','Registration for '+invitedName+' · Send this link privately so they can choose their own PIN.'));
+ }
  action(p,'Share team link',async()=>{if(navigator.share){try{await navigator.share({title:'Bila Cuti?',url:invite.href})}catch(e){if(e.name!=='AbortError')throw e}}else{await navigator.clipboard.writeText(invite.href);$('error').textContent='Invitation link copied'}});
  action(p,'Copy invitation link',async()=>{await navigator.clipboard.writeText(invite.href);$('error').textContent='Invitation link copied'},'wide');
  action(p,'Copy code',async()=>{await navigator.clipboard.writeText(code);$('error').textContent='Copied'},'wide');
@@ -435,6 +459,31 @@ function promoteStaff(x){
 function directoryMembers(){
  return team.filter(x=>!(['admin','staff'].includes(x.role)&&x.name.trim().toUpperCase()==='ECED'))
 }
+function addStaff(){
+ if(!cloud||!admin)return;
+ const session=cloud,p=open('Add staff');
+ const input=field(p,'Staff name','text','');
+ input.style.textTransform='uppercase';input.maxLength=60;
+ p.append(el('small','Save a name for bookings now. Send an invitation when they are ready to set their PIN.'));
+ function name(){
+  if(session!==cloud||!admin)throw Error('Reopen Staff.');
+  const value=staffKey(input.value);
+  if(!value||value.length>60)throw Error('Enter a staff name.');
+  if([...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===value))throw Error('This name is already listed. Open it in Staff.');
+  return value
+ }
+ action(p,'Save staff',async()=>{
+  const value=name();
+  try{await session.addProfile(value)}catch(e){
+   if(e.code==='permission-denied')throw Error('Publish the staff profile rule to save a name alone. You can still book leave now or invite them.');
+   throw e
+  }
+  if(cloud===session){showStaff();toast(value+' added. No login created yet.')}
+ });
+ action(p,'Book leave now',()=>book(false,'new',name()),'wide');
+ action(p,'Invite to register',()=>showCode(name()),'wide');
+ action(p,'Back to staff',showStaff,'wide')
+}
 let refreshDirectory;
 function showStaff(){
  const manager=!!cloud&&admin;
@@ -444,7 +493,8 @@ function showStaff(){
   directoryMembers().filter(x=>['staff','admin'].includes(x.role)).forEach(x=>p.append(el('p',x.name+' · '+(x.role==='admin'?'Admin':'Staff'))));
   return
  }
- action(p,'Record existing leave',()=>book(true),'primary wide');
+ action(p,'＋ Add staff',addStaff,'primary wide');
+ action(p,'Record existing leave',()=>book(true),'wide');
  action(p,'Team code',showCode,'wide');
  const stats=el('small','','stats'),search=field(p,'Search staff','search','');
  search.placeholder='Enter a name';
@@ -453,7 +503,7 @@ function showStaff(){
  function draw(){
   const openIds=new Set(Array.from(list.children).filter(d=>d.open).map(d=>d.memberId));
   list.replaceChildren();
-  const rows=[...offlineProfiles(),...directoryMembers().filter(x=>!(x.role==='deleted'&&x.authDeleted===true))];
+  const rows=[...offlineProfiles(),...directoryMembers().filter(x=>x.role!=='unregistered'&&!(x.role==='deleted'&&x.authDeleted===true))];
   const waiting=rows.filter(x=>['pending','unregistered'].includes(x.role)).length;
   stats.textContent=manager?waiting+' not joined · '+rows.filter(x=>x.role==='staff').length+' staff · '+rows.filter(x=>x.role==='admin').length+' admin':'Local profiles';
   rows.sort((a,b)=>Number(b.role==='pending')-Number(a.role==='pending')||a.name.localeCompare(b.name));
@@ -465,11 +515,21 @@ function showStaff(){
    summary.append(el('span',x.name.slice(0,2),'avatar'),el('b',staffLabelName(x),'flex'),el('span',label,'chip '+(pending?'Pending':x.role==='staff'?'Approved':'neutral')));
    d.append(summary,body);list.append(d);
    if(manager){
-    body.append(el('b',x.role==='unregistered'?'Leave record only · No login':pending?'Sign in and enter team code':x.role==='admin'?'Active administrator':x.role==='staff'?'Active staff':'Inactive account'));
+    body.append(el('b',x.role==='unregistered'?'Staff profile · No login':pending?'Sign in and enter team code':x.role==='admin'?'Active administrator':x.role==='staff'?'Active staff':'Inactive account'));
+
+    if(['staff','unregistered'].includes(x.role)||x.id===user.uid){
+     action(body,'Book leave',()=>book(false,x.id),'primary wide');
+     action(body,'Record existing leave',()=>book(true,x.id),'wide')
+    }
     if(x.role==='staff'&&x.id!==user.uid)action(body,'Make admin',()=>promoteStaff(x),'wide');
     if(['staff','pending','removing','deleted'].includes(x.role)&&x.id!==user.uid)action(body,['removing','deleted'].includes(x.role)?'Retry deletion':'Delete staff',()=>deleteStaff(x),'wide danger');
     if(pending)continue;
-    if(['staff','admin','unregistered'].includes(x.role)&&(x.role==='staff'||x.id===user.uid))action(body,'Record existing leave',()=>book(true,x.id),'wide');
+    if(x.role==='unregistered'){
+     action(body,'Invite to register',()=>showCode(x.name),'wide');
+     if(!bookings.some(b=>b.uid===x.id))action(body,'Remove name',()=>confirmBox('Remove name?',x.name+' will be removed from the booking list.','Remove name',async()=>{
+      await cloud.removeProfile(x.id);showStaff()
+     }),'wide danger')
+    }
    }
    const records=bookings.filter(v=>manager?v.uid===x.id:v.name===x.name);
    body.append(el('small',records.filter(v=>v.status==='Pending').length+' pending · '+records.filter(v=>v.status==='Approved').length+' approved requests'));
@@ -552,7 +612,7 @@ const inviteCode=(()=>{const code=(new URLSearchParams(location.search).get('joi
 function login(register){
  const p=$('signin');p.replaceChildren();$('frontError').textContent='';
  p.append(el('h2',register?'Register':'Sign in'));
- const n=field(p,'Name','text',register?'':localStorage.bcAlias||'');
+ const n=field(p,'Name','text',register?(inviteCode?(new URLSearchParams((location.hash||'').slice(1)).get('name')||'').slice(0,60):''):localStorage.bcAlias||'');
  n.style.textTransform='uppercase';n.autocomplete='username';
  const pin=pinField(p,'6-digit PIN',register);
  const repeat=register?pinField(p,'Confirm PIN',true):null;
@@ -616,6 +676,15 @@ async function connect(account,name,code){
  const failed=()=>{logout();$('frontError').textContent='Connection or access changed. Sign in again.'};
  const watch=(q,fn)=>stops.push(sdk.onSnapshot(q,{includeMetadataChanges:true},s=>{if(!s.metadata.hasPendingWrites)fn(s)},failed));
  cloud={
+  async addProfile(name){
+   if(profile.role!=='admin'||auth.currentUser?.uid!==uid)throw Error('Admin access required.');
+   await sdk.setDoc(ref('bcMembers','pre_'+crypto.randomUUID()),{name,role:'unregistered'})
+  },
+  async removeProfile(id){
+   if(profile.role!=='admin'||auth.currentUser?.uid!==uid||!id.startsWith('pre_'))throw Error('Admin access required.');
+   if((await this.current(id)).length)throw Error('Link or review the bookings first.');
+   await sdk.deleteDoc(ref('bcMembers',id))
+  },
   async promote(id,name){
    if(profile.role!=='admin'||id===uid||auth.currentUser?.uid!==uid)throw Error('Admin access required.');
    const target=ref('bcMembers',id);
@@ -704,7 +773,7 @@ async function connect(account,name,code){
    }
    return failed()
   }
-  people=team.filter(x=>x.role!=='pending').map(x=>x.name);staffLabel();tasks();refreshDirectory?.();
+  people=team.filter(x=>x.role!=='pending').map(x=>x.name);staffLabel();tasks();refreshDirectory?.();refreshBook?.();
  });
  watch(sdk.query(sdk.collection(db,'bcLeave'),sdk.orderBy('created','desc')),s=>{
   connection=s.metadata.fromCache?' · Offline':' · Live';data=s.docs.map(d=>({...d.data(),id:d.id}));merge();

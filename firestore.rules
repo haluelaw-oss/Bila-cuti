@@ -21,6 +21,13 @@ service cloud.firestore {
     && getAfter(/databases/$(database)/documents/bcMembers/$(id)).data.role=='staff';
   }
   match /bcMembers/{id}{
+   allow create: if admin() && id.matches('pre_[0-9a-f-]{36}')
+    && request.resource.data.keys().hasOnly(['name','role'])
+    && request.resource.data.role=='unregistered'
+    && request.resource.data.name is string
+    && request.resource.data.name.size()>0 && request.resource.data.name.size()<=60;
+   allow delete: if admin() && id.matches('pre_[0-9a-f-]{36}')
+    && resource.data.role=='unregistered';
    allow get: if request.auth != null && (id==me() || member());
    allow list: if member();
    allow create: if joining(id) && request.resource.data.keys().hasOnly(['name','role'])
