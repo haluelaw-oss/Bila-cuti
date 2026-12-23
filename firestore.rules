@@ -80,7 +80,7 @@ service cloud.firestore {
     && getAfter(/databases/$(database)/documents/bcLeave/$(id)).data.uid==request.resource.data.uid;
    allow read: if member() && (admin() || resource.data.uid==me());
    allow create: if member() && request.resource.data.keys().hasOnly(['uid','type'])
-    && (request.resource.data.uid==me() || admin()) && request.resource.data.type in ['Annual Leave','Emergency Leave','Cuti Gantian','Cuti Tidak Berekod','MC','Other']
+    && (request.resource.data.uid==me() || admin()) && request.resource.data.type in ['Annual Leave','Emergency Leave','Cuti Gantian','Cuti Tidak Berekod','MC','Kelepasan','Pergerakan','Meeting','Operasi','Other']
     && !exists(/databases/$(database)/documents/bcLeave/$(id))
     && getAfter(/databases/$(database)/documents/bcLeave/$(id)).data.uid==request.resource.data.uid;
    allow delete: if member() && (admin() || resource.data.uid==me());

@@ -101,7 +101,7 @@ const svg=shape=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 $('bell').insertAdjacentHTML('afterbegin',svg('<path d="M3 17h18l-2-4V9A7 7 0 0 0 5 9v4Zm7 3q2 3 4 0" fill="#ffc552" stroke="#ffe6ac"/>'));
 $('theme').innerHTML=svg('<path d="M21 14A10 10 0 0 1 10 3a9 9 0 1 0 11 11Z" fill="#ffe08a"/>');
 $('palette').innerHTML=svg('<path d="M12 2a10 10 0 1 0 0 20q3 0 2-3t3-4C25 16 23 2 12 2Z"/><circle cx="7" cy="10" r="1" stroke="#50e2dd"/><circle cx="12" cy="7" r="1" stroke="#ffcc53"/><circle cx="17" cy="10" r="1" stroke="#ff90b4"/>');
-const types=['Annual Leave','Emergency Leave','Cuti Gantian','Cuti Tidak Berekod','MC','Other'],icons={Pending:'◷',Approved:'✓',Rejected:'×'};
+const types=['Annual Leave','Emergency Leave','Cuti Gantian','Cuti Tidak Berekod','MC','Kelepasan','Pergerakan','Meeting','Operasi','Other'],icons={Pending:'◷',Approved:'✓',Rejected:'×'};
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Kuala_Lumpur'}), fmt=s=>s.split('-').reverse().join('/');
 let selected=today(), people=[], bookings=[], admin=false, user=null, cloud=null, timer, busy=false;
 const read=()=>JSON.parse(localStorage['bc-test-bookings']||'[]').map(x=>({...x,type:({'Cuti Ganti':'Cuti Gantian','Annual leave':'Annual Leave'})[x.type]||x.type,status:x.status||'Pending'}));
