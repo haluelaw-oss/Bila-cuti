@@ -56,11 +56,21 @@ service cloud.firestore {
     let person=get(/databases/$(database)/documents/bcMembers/$(d.uid)).data;
     return d.name==person.name && (d.uid==me() || person.role=='staff');
    }
+   function validPeriod(t){
+    return t is map && t.keys().hasOnly(['label','from','to'])
+     && t.label in ['Morning','Evening','Custom hours']
+     && t.from.matches('([01][0-9]|2[0-3]):[0-5][0-9]')
+     && t.to.matches('([01][0-9]|2[0-3]):[0-5][0-9]')
+     && t.from<t.to;
+   }
    function validRequest(d){
-    return (d.keys().hasOnly(['uid','name','start','end','status','created'])
-       && d.uid==me() && d.status=='Approved')
-     || (admin() && d.keys().hasOnly(['uid','name','start','end','status','created','by','bookedBy','existing']) && d.get('existing',false) is bool
-       && d.status=='Approved' && d.by==me() && d.bookedBy==me());
+    return (!('period' in d) || validPeriod(d.period))
+     && d.status=='Approved'
+     && ((d.uid==me() && d.keys().hasOnly([
+      'uid','name','start','end','status','created','period'
+     ])) || (admin() && d.keys().hasOnly([
+      'uid','name','start','end','status','created','period','by','bookedBy','existing'
+     ]) && d.get('existing',false) is bool && d.by==me() && d.bookedBy==me()));
    }
    allow create: if member() && validRequest(request.resource.data) && ((admin() && imported(request.resource.data)) || validOwner(request.resource.data))
     && request.resource.data.created==request.time

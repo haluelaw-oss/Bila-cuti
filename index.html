@@ -97,6 +97,11 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 
 .holidayInfo{padding:10px;margin-top:10px;border-radius:12px;font-weight:650}
 .dayBooking,.dayCancel{display:block;width:100%;height:46px;padding:0 12px;font-size:14px;font-weight:650;border:0;border-radius:12px;margin-top:8px;flex:none}
+.timeRow:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.timeRow>div{min-width:0}.timeRow input{padding:6px;width:100%;min-width:0}
+.timeSummary:not(:empty){margin:7px 0;font-weight:650}
+.slot{display:block;font-size:10px;line-height:14px;font-weight:800;letter-spacing:.35px}
+.bookingTime{display:block;font-size:13px;font-weight:700;margin-top:4px}
 </style>
 <div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
 <main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><details class="typeKey" id="typeKey" hidden><summary>Leave type key</summary><div id="typeList"></div></details></section>
@@ -142,7 +147,27 @@ function unread(){
  return bookings.filter(x=>!x.existing&&x.status!=='Pending'&&!localStorage[seenKey(x)]&&
   (admin?x.uid!==user.uid&&!x.bookedBy&&!x.by&&x.status==='Approved':own(x)&&!!(x.bookedBy||x.by)))
 }
-function range(x){return fmt(x.start)+(x.start===x.end?'':' – '+fmt(x.end))}
+const presets={Morning:['08:00','13:00'],Evening:['14:00','17:00']};
+function timeText(x,short=false){
+ const t=x.period;
+ if(!t)return short?'':'Full day';
+ if(short)return t.label==='Morning'?'AM':t.label==='Evening'?'PM':'HRS';
+ return (t.label==='Custom hours'?'':t.label+' · ')+t.from+'–'+t.to
+}
+function validHours(t){
+ const valid=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+ return !t||(valid(t.from)&&valid(t.to)&&t.from<t.to)
+}
+function overlaps(a,b){
+ return a.start<=b.end&&a.end>=b.start&&(!a.period||!b.period||
+  (a.period.from<b.period.to&&b.period.from<a.period.to))
+}
+function conflict(x,list){
+ return list.find(v=>v.uid===x.uid&&v.status!=='Rejected'&&overlaps(x,v)&&v.period&&
+  (!x.period||v.period.from>x.period.from||v.period.to<x.period.to))
+}
+function conflictText(v){return 'Overlaps '+range(v)+'. Choose a separate time or adjust the dates.'}
+function range(x){return fmt(x.start)+(x.start===x.end?'':' – '+fmt(x.end))+(x.period?' · '+timeText(x)+(x.start===x.end?'':' daily'):'')}
 function alerts(){
  const items=unread(),p=open('Leave notifications');
  if(!items.length)p.append(el('p','No new bookings. See My Cuti for your history.'));
@@ -168,13 +193,14 @@ function card(p,x,review=false){
  const box=el('div','','entry'),row=el('div','','row'),info=el('div','','flex');
  const type=visibleType(x);
  info.append(el('b',x.name),type?el('span',type,'typeLabel lt'+leaveCodes[type]):el('small','Leave'),el('small',fmt(x.start)+(x.end===x.start?'':' – '+fmt(x.end))));
+ info.append(el('span',timeText(x)+(x.period&&x.start!==x.end?' daily':''),'bookingTime'));
  if(x.existing)info.append(el('small',x.uid.startsWith('pre_')?'Not linked to an account':'Existing leave'));
  if(x.bookedBy)info.append(el('small','Booked by '+(team.find(v=>v.id===x.bookedBy)?.name||'admin')));
  row.append(el('span',x.name.slice(0,2),'avatar'),info);if(x.status!=='Approved')row.append(badge(x.status));box.append(row);p.append(box);
  if(admin&&x.uid.startsWith('pre_'))action(box,'Link to registered staff',()=>linkLeave(x),'wide');
  if(!review&&(admin||own(x))&&x.status!=='Rejected'){
 
-  action(p===$('details')?row:box,p===$('details')?'Cancel':'Cancel booking',()=>confirmBox('Cancel booking?',x.name+' · '+fmt(x.start)+' – '+fmt(x.end),'Confirm cancellation',async()=>{await change(x);modal.close()}),'danger wide dayCancel')
+  action(p===$('details')?row:box,p===$('details')?'Cancel':'Cancel booking',()=>confirmBox('Cancel booking?',x.name+' · '+range(x),'Confirm cancellation',async()=>{await change(x);modal.close()}),'danger wide dayCancel')
  }
 }
 function inbox(){alerts()}
@@ -198,7 +224,7 @@ function shortHoliday(name){
  return ({"New Year’s Day":'New Yr','Christmas Day':'Xmas','Federal Territory Day':'FT Day','Chinese New Year':'CNY','Hari Raya Aidilfitri':'Raya','National Day':'Merdeka','Malaysia Day':'MY Day','Possible Awal Muharram replacement (unconfirmed)':'TBC'})[name]||name
 }
 function calendarBookings(k){
- return bookings.filter(x=>['Pending','Approved'].includes(x.status)&&x.start<=k&&x.end>=k)
+ return bookings.filter(x=>['Pending','Approved'].includes(x.status)&&x.start<=k&&x.end>=k).sort((a,b)=>(a.period?.from||'').localeCompare(b.period?.from||''))
 }
 function render(){
  staffLabel();refreshDirectory?.();refreshBook?.();
@@ -225,7 +251,7 @@ function render(){
    const details=$('details');
    details.scrollIntoView({block:details.offsetHeight>window.innerHeight-130?'start':'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   };
-  b.ariaLabel=fmt(k)+' '+list.map(x=>[x.name,visibleType(x)].filter(Boolean).join(' · ')).join(', ');
+  b.ariaLabel=fmt(k)+' '+list.map(x=>[x.name,visibleType(x),timeText(x)].filter(Boolean).join(' · ')).join(', ');
   const holiday=klHoliday(k);
   if(holiday){
    const tag=el('span',shortHoliday(holiday),'tag holiday');
@@ -234,8 +260,9 @@ function render(){
   list.forEach(x=>{
    const type=visibleType(x),code=leaveCodes[type];
    const tag=el('span','','tag leave'+(type?' lt'+code:''));
-   tag.title=type?x.name+' · '+type:x.name;
+   tag.title=[x.name,type,timeText(x)].filter(Boolean).join(' · ');
    tag.append(el('span',x.name,'leaveName'));
+   if(x.period)tag.append(el('span',timeText(x,true),'slot'));
    if(type){
     usedTypes.add(type);
     tag.append(el('span',code,'typeCode'))
@@ -277,7 +304,7 @@ function shiftDate(k,delta){
  const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10)
 }
 function gaps(x,list,uid){
- const used=list.filter(v=>(uid?v.uid===uid:v.name===x.name)&&v.status!=='Rejected'&&v.start<=x.end&&v.end>=x.start).sort((a,b)=>a.start.localeCompare(b.start));
+ const used=list.filter(v=>(uid?v.uid===uid:v.name===x.name)&&v.status!=='Rejected'&&overlaps(x,v)).sort((a,b)=>a.start.localeCompare(b.start));
  let start=x.start,out=[];
  for(const v of used){
   if(v.start>start)out.push({start,end:shiftDate(v.start,-1)});
@@ -347,18 +374,40 @@ function book(existing=false,preselect=null,initialName=''){
   manual.id='newStaffName';extra.children[0].htmlFor=manual.id;p.append(extra);manual.maxLength=60;manual.style.textTransform='uppercase';extra.hidden=s.value!=='new'}
  const target=()=>manual&&s.value==='new'?{id:temp,name:manual.value.trim().replace(/\s+/g,' ').toUpperCase()}:isAdmin?choices.find(v=>v.id===s.value):choices[0];
  const t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
+ const period=field(p,'Duration','','Full day',['Full day','Morning','Evening','Custom hours']);
+ const times=el('div','','timeRow'),summary=el('small','','timeSummary');
+ function clock(label,id,value){
+  const group=el('div',''),input=field(group,label,'time',value);
+  input.id=id;group.children[0].htmlFor=id;input.step=60;
+  times.append(group);return input
+ }
+ const from=clock('Start time','startTime','08:00'),to=clock('End time','endTime','09:00');
+ p.append(times,summary);
+ function getPeriod(){
+  if(period.value==='Full day')return null;
+  const pair=presets[period.value]||[from.value,to.value];
+  return {label:period.value,from:pair[0],to:pair[1]}
+ }
+ period.onchange=from.oninput=to.oninput=preview;
  const hint=el('p','');p.append(hint);
  
  if(existing)p.append(el('p','Enter leave arranged before Bila Cuti, including past or upcoming dates. Existing bookings are kept.'));
  function draft(){
   const person=target();
   const imported=existing||person?.id?.startsWith('pre_');
-  return {...(imported?{existing:true}:{}),name:person?.name,uid:person?.id,type:t.value,start:a.value,end:b.value,status:'Approved'}
+  const timing=getPeriod();
+  return {...(timing?{period:timing}:{}),...(imported?{existing:true}:{}),name:person?.name,uid:person?.id,type:t.value,start:a.value,end:b.value,status:'Approved'}
  }
  function preview(){
   extra.hidden=s.value!=='new';if(manual)addName.hidden=!extra.hidden;
-  const x=draft();if(!x.name){hint.textContent=s.value==='new'?'Enter the staff name.':'Select a staff member.';return}
+  const x=draft();
+  times.hidden=period.value!=='Custom hours';
+  summary.textContent=x.period&&validHours(x.period)?timeText(x)+(x.start!==x.end?' each day':''):''; 
+  if(!validHours(x.period)){hint.textContent='Choose an end time after the start time on the same day.';return}
+  if(!x.name){hint.textContent=s.value==='new'?'Enter the staff name.':'Select a staff member.';return}
   if(!x.start||!x.end||x.start>x.end){hint.textContent='Check your dates.';return}
+  const overlap=conflict(x,bookings);
+  if(overlap){hint.textContent=conflictText(overlap);return}
   const parts=gaps(x,bookings,x.uid);
   hint.textContent=!parts.length?'Already covered by existing leave.':'Booking for '+x.name+' · '+parts.map(range).join(', ')
  }
@@ -369,16 +418,20 @@ function book(existing=false,preselect=null,initialName=''){
   if(x.uid===temp&&[...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===x.name))throw Error('This name is already listed. Select the staff member or check their status in Staff.');
   if(!x.name||x.name.length>60||!x.start||!x.end||x.end<x.start)throw Error('Check the name and dates.');
   if(session!==cloud||user?.uid!==actor)throw Error('Reopen the booking form.');
+  if(!validHours(x.period))throw Error('Choose an end time after the start time on the same day.');
   const list=await session.current(x.uid);
+  const overlap=conflict(x,list);
+  if(overlap)throw Error(conflictText(overlap));
   const parts=gaps(x,list,x.uid);
-  if(!parts.length)throw Error('All dates are already booked. No duplicate was added.');
+  if(!parts.length)throw Error('This time is already booked on all selected dates. No duplicate was added.');
   const rows=parts.map(v=>({...x,...v,id:crypto.randomUUID()}));
   if(session!==cloud||!modal.open||!p.contains(s)||JSON.stringify(draft())!==JSON.stringify(x))throw Error('Please review your selection.');
   try{await session.add(rows)}catch(e){
+   if(e.code==='permission-denied'&&x.period)throw Error('Timed booking blocked. Ask an admin to check the Firestore rules for booking hours.');
    if(e.code==='permission-denied')throw Error('Booking blocked. Check that the latest Firestore rules are published and the staff account is active.');
    throw e
   }
-  selected=rows[0].start;render();modal.close();toast(('Booked for '+x.name+' · ')+parts.map(range).join(', '))
+  selected=rows[0].start;render();modal.close();toast(('Booked for '+x.name+' · ')+rows.map(range).join(', '))
  })
 }
 function deleteStaff(x){
@@ -751,7 +804,7 @@ async function connect(account,name,code){
   async link(x,person){
    if(profile.role!=='admin'||!x.uid.startsWith('pre_'))throw Error('Admin access required.');
    const others=await this.current(person.id);
-   if(others.some(v=>v.status!=='Rejected'&&v.start<=x.end&&v.end>=x.start))throw Error('This account already has leave on these dates. Review the overlap before linking.');
+   if(others.some(v=>v.status!=='Rejected'&&overlaps(x,v)))throw Error('This account already has leave on these dates. Review the overlap before linking.');
    const b=sdk.writeBatch(db);
    b.update(ref('bcLeave',x.id),{uid:person.id,name:person.name});
    b.update(ref('bcTypes',x.id),{uid:person.id});
