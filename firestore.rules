@@ -30,6 +30,9 @@ service cloud.firestore {
     && ((resource.data.role=='pending' && request.resource.data.role=='staff' && joining(id))
      || (id!=me() && admin() && ((resource.data.role in ['staff','pending','removing'] && request.resource.data.role=='removing')
        || (resource.data.role=='removing' && request.resource.data.role=='deleted'))));
+   allow update: if request.auth != null && id != me() && admin()
+    && resource.data.role == 'staff' && request.resource.data.role == 'admin'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role']);
    // Archive the removed profile only; leave its UID/name and historical records intact.
    allow update: if request.auth != null && id!=me() && admin()
     && resource.data.role=='deleted' && request.resource.data.role=='deleted'

@@ -415,6 +415,22 @@ async function showCode(){
  }),'wide');
  action(p,'Back to staff',showStaff,'wide')
 }
+function promoteStaff(x){
+ if(!admin||!cloud||x.role!=='staff'||x.id===user.uid)return;
+ const directory=cloud,name=staffLabelName(x);
+ const p=open('Make admin?');
+ p.append(el('p',name+' will be able to approve leave, view leave types, manage the team code, remove staff and promote other staff. Your admin access will stay active.'));
+ action(p,'Make admin',async()=>{
+  if(directory!==cloud)throw Error('Your session changed. Reopen Staff.');
+  try{await directory.promote(x.id,x.name)}
+  catch(e){
+   if(e.code==='permission-denied')throw Error('Promotion blocked. Check your admin access and the published Firestore rules.');
+   throw e
+  }
+  if(directory===cloud){showStaff();toast(name+' is now an admin.')}
+ });
+ action(p,'Cancel',showStaff,'wide')
+}
 let refreshDirectory;
 function showStaff(){
  const manager=!!cloud&&admin;
@@ -446,6 +462,7 @@ function showStaff(){
    d.append(summary,body);list.append(d);
    if(manager){
     body.append(el('b',x.role==='unregistered'?'Leave record only · No login':pending?'Sign in and enter team code':x.role==='admin'?'Active administrator':x.role==='staff'?'Active staff':'Inactive account'));
+    if(x.role==='staff'&&x.id!==user.uid)action(body,'Make admin',()=>promoteStaff(x),'wide');
     if(['staff','pending','removing','deleted'].includes(x.role)&&x.id!==user.uid)action(body,['removing','deleted'].includes(x.role)?'Retry deletion':'Delete staff',()=>deleteStaff(x),'wide danger');
     if(pending)continue;
     if(['staff','admin','unregistered'].includes(x.role)&&(x.role==='staff'||x.id===user.uid))action(body,'Record existing leave',()=>book(true,x.id),'wide');
@@ -595,6 +612,15 @@ async function connect(account,name,code){
  const failed=()=>{logout();$('frontError').textContent='Connection or access changed. Sign in again.'};
  const watch=(q,fn)=>stops.push(sdk.onSnapshot(q,{includeMetadataChanges:true},s=>{if(!s.metadata.hasPendingWrites)fn(s)},failed));
  cloud={
+  async promote(id,name){
+   if(profile.role!=='admin'||id===uid||auth.currentUser?.uid!==uid)throw Error('Admin access required.');
+   const target=ref('bcMembers',id);
+   await sdk.runTransaction(db,async tx=>{
+    const person=(await tx.get(target)).data();
+    if(person?.role!=='staff'||person.name!==name)throw Error('Staff details changed. Reopen Staff and check the account.');
+    tx.update(target,{role:'admin'})
+   })
+  },
   async removeStaff(id){
    if(profile.role!=='admin'||id===uid)throw Error('Admin access required.');
    const memberRef=ref('bcMembers',id);
@@ -666,7 +692,14 @@ async function connect(account,name,code){
  });
  watch(sdk.collection(db,'bcMembers'),s=>{
   team=s.docs.map(d=>({...d.data(),id:d.id}));
-  if(team.find(x=>x.id===uid)?.role!==profile.role)return failed();
+  const currentRole=team.find(x=>x.id===uid)?.role;
+  if(currentRole!==profile.role){
+   if(s.metadata.fromCache)return;
+   if(profile.role==='staff'&&currentRole==='admin'){
+    logout();$('frontError').textContent='You are now an admin. Sign in again with your usual PIN.';return
+   }
+   return failed()
+  }
   people=team.filter(x=>x.role!=='pending').map(x=>x.name);staffLabel();tasks();refreshDirectory?.();
  });
  watch(sdk.query(sdk.collection(db,'bcLeave'),sdk.orderBy('created','desc')),s=>{
