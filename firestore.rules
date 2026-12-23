@@ -58,7 +58,7 @@ service cloud.firestore {
    }
    function validRequest(d){
     return (d.keys().hasOnly(['uid','name','start','end','status','created'])
-       && d.uid==me() && d.status=='Pending')
+       && d.uid==me() && d.status=='Approved')
      || (admin() && d.keys().hasOnly(['uid','name','start','end','status','created','by','bookedBy','existing']) && d.get('existing',false) is bool
        && d.status=='Approved' && d.by==me() && d.bookedBy==me());
    }
