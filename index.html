@@ -97,6 +97,12 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 
 .holidayInfo{padding:10px;margin-top:10px;border-radius:12px;font-weight:650}
 .dayBooking,.dayCancel{display:block;width:100%;height:46px;padding:0 12px;font-size:14px;font-weight:650;border:0;border-radius:12px;margin-top:8px;flex:none}
+.timeToggle{display:flex;align-items:center;gap:9px;cursor:pointer;min-height:44px;margin:8px 0 0}
+.timeToggle input{appearance:none;flex:none;width:40px;height:24px;padding:2px;border:0;border-radius:20px;background:var(--muted);margin:0;cursor:pointer}
+.timeToggle input:checked{background:var(--main)}
+.timeToggle input:before{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%}
+.timeToggle input:checked:before{transform:translateX(16px)}
+.timeToggle small{margin-left:auto;font-weight:500}
 .timeRow:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .timeRow>div{min-width:0}.timeRow input{padding:6px;width:100%;min-width:0}
 .timeSummary:not(:empty){margin:7px 0;font-weight:650}
@@ -147,12 +153,10 @@ function unread(){
  return bookings.filter(x=>!x.existing&&x.status!=='Pending'&&!localStorage[seenKey(x)]&&
   (admin?x.uid!==user.uid&&!x.bookedBy&&!x.by&&x.status==='Approved':own(x)&&!!(x.bookedBy||x.by)))
 }
-const presets={Morning:['08:00','13:00'],Evening:['14:00','17:00']};
 function timeText(x,short=false){
  const t=x.period;
  if(!t)return short?'':'Full day';
- if(short)return t.label==='Morning'?'AM':t.label==='Evening'?'PM':'HRS';
- return (t.label==='Custom hours'?'':t.label+' · ')+t.from+'–'+t.to
+ return short?'HRS':t.from+'–'+t.to
 }
 function validHours(t){
  const valid=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
@@ -374,21 +378,23 @@ function book(existing=false,preselect=null,initialName=''){
   manual.id='newStaffName';extra.children[0].htmlFor=manual.id;p.append(extra);manual.maxLength=60;manual.style.textTransform='uppercase';extra.hidden=s.value!=='new'}
  const target=()=>manual&&s.value==='new'?{id:temp,name:manual.value.trim().replace(/\s+/g,' ').toUpperCase()}:isAdmin?choices.find(v=>v.id===s.value):choices[0];
  const t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
- const period=field(p,'Duration','','Full day',['Full day','Morning','Evening','Custom hours']);
+ const toggle=el('label','','timeToggle'),timed=el('input','');
+ timed.type='checkbox';timed.checked=false;timed.setAttribute('role','switch');
+ timed.setAttribute('aria-controls','bookingHours');
+ toggle.append(timed,el('span','Add time'),el('small','Optional'));p.append(toggle);
  const times=el('div','','timeRow'),summary=el('small','','timeSummary');
+ times.id='bookingHours';
  function clock(label,id,value){
   const group=el('div',''),input=field(group,label,'time',value);
   input.id=id;group.children[0].htmlFor=id;input.step=60;
   times.append(group);return input
  }
- const from=clock('Start time','startTime','08:00'),to=clock('End time','endTime','09:00');
+ const from=clock('Start time','startTime',''),to=clock('End time','endTime','');
  p.append(times,summary);
  function getPeriod(){
-  if(period.value==='Full day')return null;
-  const pair=presets[period.value]||[from.value,to.value];
-  return {label:period.value,from:pair[0],to:pair[1]}
+  return timed.checked?{label:'Custom hours',from:from.value,to:to.value}:null
  }
- period.onchange=from.oninput=to.oninput=preview;
+ timed.onchange=from.oninput=to.oninput=preview;
  const hint=el('p','');p.append(hint);
  
  if(existing)p.append(el('p','Enter leave arranged before Bila Cuti, including past or upcoming dates. Existing bookings are kept.'));
@@ -401,8 +407,9 @@ function book(existing=false,preselect=null,initialName=''){
  function preview(){
   extra.hidden=s.value!=='new';if(manual)addName.hidden=!extra.hidden;
   const x=draft();
-  times.hidden=period.value!=='Custom hours';
+  times.hidden=!timed.checked;
   summary.textContent=x.period&&validHours(x.period)?timeText(x)+(x.start!==x.end?' each day':''):''; 
+  if(x.period&&(!x.period.from||!x.period.to)){hint.textContent='Select start and end times.';return}
   if(!validHours(x.period)){hint.textContent='Choose an end time after the start time on the same day.';return}
   if(!x.name){hint.textContent=s.value==='new'?'Enter the staff name.':'Select a staff member.';return}
   if(!x.start||!x.end||x.start>x.end){hint.textContent='Check your dates.';return}
@@ -418,6 +425,7 @@ function book(existing=false,preselect=null,initialName=''){
   if(x.uid===temp&&[...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===x.name))throw Error('This name is already listed. Select the staff member or check their status in Staff.');
   if(!x.name||x.name.length>60||!x.start||!x.end||x.end<x.start)throw Error('Check the name and dates.');
   if(session!==cloud||user?.uid!==actor)throw Error('Reopen the booking form.');
+  if(x.period&&(!x.period.from||!x.period.to))throw Error('Select start and end times.');
   if(!validHours(x.period))throw Error('Choose an end time after the start time on the same day.');
   const list=await session.current(x.uid);
   const overlap=conflict(x,list);
