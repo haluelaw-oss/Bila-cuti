@@ -71,16 +71,22 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 #signin{margin-top:22px}
 #signin .primary{margin-top:18px}
 #frontError{color:#cc3c58;margin-top:10px}
-#totals{margin-bottom:12px;justify-content:center}#totals button{display:flex;align-items:center;gap:5px;padding:7px 12px;font-size:12px;border:0;border-radius:20px}
-.tag.leave{display:flex;align-items:center;gap:1px;padding:0 2px}.tag.leave .mark{order:1}.tag.leave .mark svg{width:9px;height:9px}
+#details{scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom));padding:15px}
+#details .bar{flex-wrap:wrap}
+#details .dayBooking{width:auto;margin:0;height:42px;font-size:13px}
+#details .dayCancel{width:auto;margin:0;height:40px;font-size:12px}
+#details .entry small{margin-top:2px}
+#details>p{margin-bottom:0}
+#details .avatar{background:var(--soft);color:var(--ink)}
+.tag.leave{display:flex;align-items:center;gap:1px;padding:0 2px}
 .leaveName{flex:1;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.mark{flex:none;display:inline-flex}.mark svg{width:12px;height:12px}#totals .mark svg{width:15px;height:15px}
+
 .holidayInfo{padding:10px;margin-top:10px;border-radius:12px;font-weight:650}
 .dayBooking,.dayCancel{display:block;width:100%;height:46px;padding:0 12px;font-size:14px;font-weight:650;border:0;border-radius:12px;margin-top:8px;flex:none}
 </style>
 <div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
 <main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div></section>
-<div id="totals" class="row"></div>
+<section id="details" aria-labelledby="dayTitle" aria-live="polite"></section>
 <small id="note"></small></div></main><nav><button id="home"><span></span>Calendar</button><button id="mine"><span></span>My Cuti</button><button id="book"><span></span>Book</button><button id="staff"><span></span><b id="staffLabel">Staff</b><i id="waiting"></i></button><button id="more"><span></span>More</button></nav>
 <dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="body"></div><div role="alert" id="error"></div></dialog><div id="toast" role="status"></div>
 <script>
@@ -134,24 +140,18 @@ $('notice').onclick=alerts;
 function card(p,x,review=false){
  const box=el('div','','entry'),row=el('div','','row'),info=el('div','','flex');
  info.append(el('b',x.name),el('small',x.type||'Leave'),el('small',fmt(x.start)+(x.end===x.start?'':' – '+fmt(x.end))));
- if(x.existing)info.append(el('small',x.uid.startsWith('pre_')?'Not linked to an account':'Previously approved leave'));
+ if(x.existing)info.append(el('small',x.uid.startsWith('pre_')?'Not linked to an account':'Existing leave'));
  if(x.bookedBy)info.append(el('small','Booked by '+(team.find(v=>v.id===x.bookedBy)?.name||'admin')));
- row.append(el('span',x.name.slice(0,2),'avatar'),info,badge(x.status));box.append(row);p.append(box);
+ row.append(el('span',x.name.slice(0,2),'avatar'),info);if(x.status!=='Approved')row.append(badge(x.status));box.append(row);p.append(box);
  if(admin&&x.uid.startsWith('pre_'))action(box,'Link to registered staff',()=>linkLeave(x),'wide');
  if(!review&&(admin||own(x))&&x.status!=='Rejected'){
 
-  action(box,'Cancel booking',()=>confirmBox('Cancel booking?',x.name+' · '+fmt(x.start)+' – '+fmt(x.end),'Confirm cancellation',async()=>{await change(x);modal.close()}),'danger wide dayCancel')
+  action(p===$('details')?row:box,p===$('details')?'Cancel':'Cancel booking',()=>confirmBox('Cancel booking?',x.name+' · '+fmt(x.start)+' – '+fmt(x.end),'Confirm cancellation',async()=>{await change(x);modal.close()}),'danger wide dayCancel')
  }
 }
 function inbox(){alerts()}
 
 let connection='';
-function leaveMark(status){
- const mark=el('span','','mark');
- mark.innerHTML='<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
- (status==='Pending'?'<circle cx="8" cy="8" r="6.5" fill="#ffedbe" stroke="#995500" stroke-width="1.6"/><path d="M8 4v4l3 1.5" stroke="#814100" stroke-width="1.8"/>':'<circle cx="8" cy="8" r="7.5" fill="#007453"/><path d="m4 8 2.7 2.7L12 5" stroke="white" stroke-width="2.1"/>')+'</svg>';
- return mark
-}
 // Kuala Lumpur 2026–27. Check gazetted changes before adding later years.
 const klDates={
  '2026-02-01':'Thaipusam & Federal Territory Day','2026-02-02':'Thaipusam (replacement)','2026-02-03':'Federal Territory Day (replacement)',
@@ -181,18 +181,8 @@ function render(){
  const news=unread();
  $('count').textContent=news.length||'';
  $('bell').ariaLabel=news.length+' new leave notifications';
- $('notice').textContent=news.length?(news.length===1?(admin?news[0].name+' · ': 'Leave '+news[0].status.toLowerCase()+' · ')+range(news[0]):news.length+' new leave notifications')+' ›':'';
+ $('notice').textContent=news.length?(news.length===1?(admin?news[0].name+' · ': (news[0].status==='Approved'?'Leave booked':'Leave '+news[0].status.toLowerCase())+' · ')+range(news[0]):news.length+' new leave notifications')+' ›':'';
  $('notice').className=news.length===1?news[0].status:'';
-
- const first=key(new Date(y,m,1)),last=key(new Date(y,m+1,0));
- const totals=$('totals');totals.replaceChildren();
- const rows=bookings.filter(x=>x.status==='Approved'&&x.start<=last&&x.end>=first).sort((a,b)=>a.start.localeCompare(b.start));
- const btn=action(totals,'',()=>{
-  const p=open('Bookings · '+$('month').textContent);
-  if(!rows.length)p.append(el('p','No bookings this month.'));
-  rows.forEach(x=>card(p,x,true))
- },'Approved');
- btn.append(leaveMark('Approved'),el('span',rows.length+' approved booking'+(rows.length===1?'':'s')));
 
  g.replaceChildren();'Mon Tue Wed Thu Fri Sat Sun'.split(' ').forEach(w=>g.append(el('div',w,'weekday')));
  const off=(new Date(y,m,1).getDay()+6)%7;
@@ -201,8 +191,13 @@ function render(){
  const now=today();
  for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
   let k=key(new Date(y,m,j)),b=el('button',String(j),'day '+(k===selected?'selected':(j+off-1)%7>=5?'weekend':'')+(k===now?' current':''));
-  let list=calendarBookings(k);b.onclick=()=>{selected=k;render();dayView(k)};
-  b.ariaLabel=fmt(k)+' '+list.map(x=>x.name+' '+x.status).join(', ');
+  let list=calendarBookings(k);b.setAttribute('aria-pressed',String(k===selected));
+  b.onclick=()=>{
+   selected=k;render();
+   const details=$('details');
+   details.scrollIntoView({block:details.offsetHeight>window.innerHeight-130?'start':'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  };
+  b.ariaLabel=fmt(k)+' '+list.map(x=>x.name).join(', ');
   const holiday=klHoliday(k);
   if(holiday){
    const tag=el('span',shortHoliday(holiday),'tag holiday');
@@ -210,30 +205,31 @@ function render(){
   }
   list.forEach(x=>{
    const tag=el('span','','tag leave tone'+([...x.name].reduce((v,c)=>v+c.charCodeAt(0),0)%4));
-   tag.title=x.name+' · '+x.status;
-   tag.append(leaveMark(x.status),el('span',x.name,'leaveName'));
+   tag.title=x.name;
+   tag.append(el('span',x.name,'leaveName'));
    b.append(tag)
   });
   g.append(b)
  }
-
+ dayView(selected)
 }
 function dayView(k){
- let p=open(fmt(k)),list=calendarBookings(k);
- if(klHoliday(k))p.append(el('div',klHoliday(k),'holiday holidayInfo'));
+ const p=$('details'),list=calendarBookings(k),holiday=klHoliday(k);
+ const head=el('div','','bar'),date=el('div',''),title=el('h2',fmt(k));
+ title.id='dayTitle';
+ const weekday=new Date(k+'T12:00').toLocaleDateString('en-GB',{weekday:'long'});
+ date.append(el('small',(k===today()?'Today · ':'')+weekday),title);
+ head.append(date);
+ action(head,'＋ Book this date',()=>book(),'primary dayBooking');
+ p.replaceChildren(head);
+ if(holiday)p.append(el('div',holiday,'holiday holidayInfo'));
  if(!list.length)p.append(el('p','No bookings on this date.'));
- if(list.length>1)action(p,'＋ Book this date',book,'primary wide dayBooking');
- list.forEach(x=>card(p,x));
- if(list.length<=1){
-  const cancel=p.querySelector('.dayCancel');
-  const button=action(cancel?cancel.parentElement:p,'＋ Book this date',book,'primary wide dayBooking');
-  if(cancel)cancel.before(button)
- }
+ list.forEach(x=>card(p,x))
 }
 function update(list){
  const previous=new Map(bookings.map(x=>[x.id,x.status]));bookings=list;render();
  const item=unread().find(x=>!previous.has(x.id)||previous.get(x.id)==='Pending');
- if(item)toast((admin?item.name+' booked leave':'Leave '+item.status.toLowerCase())+' · '+range(item))
+ if(item)toast((admin?item.name+' booked leave':item.status==='Approved'?'Leave booked':'Leave '+item.status.toLowerCase())+' · '+range(item))
 
 }
 window.addEventListener('storage',e=>{if(e.key?.startsWith('bc-read-')&&cloud)render()});
@@ -271,7 +267,7 @@ function offlineProfiles(){
 }
 function linkLeave(x){
  if(!admin||!x.uid.startsWith('pre_'))return;
- const p=open('Link approved leave');
+ const p=open('Link existing leave');
  p.append(el('p',x.name+' · '+range(x)+' · '+(x.type||'Leave')));
  const options=team.filter(v=>v.role==='staff');
  const pick=field(p,'Registered staff member','', '',[]);
@@ -319,7 +315,7 @@ function book(existing=false,preselect=null,initialName=''){
  const t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
  const hint=el('p','');p.append(hint);
  
- if(existing)p.append(el('p','Enter dates already approved before Bila Cuti, including past or upcoming dates. Existing bookings are kept.'));
+ if(existing)p.append(el('p','Enter leave arranged before Bila Cuti, including past or upcoming dates. Existing bookings are kept.'));
  function draft(){
   const person=target();
   const imported=existing||person?.id?.startsWith('pre_');
@@ -330,11 +326,11 @@ function book(existing=false,preselect=null,initialName=''){
   const x=draft();if(!x.name){hint.textContent=s.value==='new'?'Enter the staff name.':'Select a staff member.';return}
   if(!x.start||!x.end||x.start>x.end){hint.textContent='Check your dates.';return}
   const parts=gaps(x,bookings,x.uid);
-  hint.textContent=!parts.length?'Already covered by existing leave.':'Automatically approved for '+x.name+' · '+parts.map(range).join(', ')
+  hint.textContent=!parts.length?'Already covered by existing leave.':'Booking for '+x.name+' · '+parts.map(range).join(', ')
  }
  a.onchange=()=>{b.min=a.value;if(b.value<a.value)b.value=a.value;preview()};
  b.onchange=s.onchange=preview;if(manual)manual.oninput=preview;preview();
- action(p,existing?'Save approved leave':'Book leave',async()=>{
+ action(p,existing?'Save existing leave':'Book leave',async()=>{
   const x=draft();
   if(x.uid===temp&&[...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===x.name))throw Error('This name is already listed. Select the staff member or check their status in Staff.');
   if(!x.name||x.name.length>60||!x.start||!x.end||x.end<x.start)throw Error('Check the name and dates.');
@@ -348,7 +344,7 @@ function book(existing=false,preselect=null,initialName=''){
    if(e.code==='permission-denied')throw Error('Booking blocked. Check that the latest Firestore rules are published and the staff account is active.');
    throw e
   }
-  selected=rows[0].start;render();modal.close();toast(('Approved for '+x.name+' · ')+parts.map(range).join(', '))
+  selected=rows[0].start;render();modal.close();toast(('Booked for '+x.name+' · ')+parts.map(range).join(', '))
  })
 }
 function deleteStaff(x){
@@ -505,7 +501,7 @@ function showStaff(){
     }
    }
    const records=bookings.filter(v=>manager?v.uid===x.id:v.name===x.name);
-   body.append(el('small',records.filter(v=>v.status==='Approved').length+' approved bookings'));
+   body.append(el('small',records.filter(v=>v.status==='Approved').length+' bookings'));
    if(records.length)action(body,'View bookings',()=>{
     const page=open(x.name);action(page,'Back to staff',showStaff,'wide');records.forEach(v=>card(page,v,x.role!=='unregistered'))
    },'wide')
