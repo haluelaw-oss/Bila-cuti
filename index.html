@@ -77,24 +77,22 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 #signin{margin-top:22px}
 #signin .primary{margin-top:18px}
 #frontError{color:#cc3c58;margin-top:10px}
-#details{scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom));padding:15px}
+#details{scroll-margin:12px 0 calc(98px + env(safe-area-inset-bottom));padding:13px 15px}
 #details .bar{flex-wrap:wrap}
-#details .dayBooking{width:auto;margin:0;height:42px;font-size:13px}
-#details .dayCancel{width:auto;margin:0;height:40px;font-size:12px}
-#details .entry small{margin-top:2px}
-#details>p{margin-bottom:0}
-#details .avatar{background:var(--soft);color:var(--ink)}
-.tag.leave{display:block;background:var(--tint,#e4ebf5);color:var(--tone,#243651);font-size:clamp(10px,2.6vw,12px);font-weight:750;line-height:18px}
-.leaveName{display:block;padding:0 1px;overflow:hidden;text-overflow:ellipsis}
-.typeCode,.typeLabel{background:var(--tone);color:#fff;font-weight:750;letter-spacing:.35px}
-.typeCode{display:block;font-size:clamp(11px,2.9vw,13px);line-height:17px}
-.typeLabel{display:table;font-size:13px;line-height:1.35;letter-spacing:0;padding:3px 8px;border-radius:7px;margin:4px 0;overflow-wrap:anywhere}
-.typeKey{border-top:1px solid var(--line);padding-top:4px}
-.typeKey summary{cursor:pointer;padding:9px 3px;font-weight:650;font-size:13px}
-#typeList{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:4px 0 8px}
-#typeList .row{font-size:12px;gap:6px}
-#typeList .typeCode{flex:none;width:38px;text-align:center;padding:3px 0;border-radius:6px}
-
+#details h2{font-size:16px;letter-spacing:-.3px}
+#details small{font-size:11px}
+#details .dayBooking{width:auto;margin:0;height:40px;font-size:12px;border-radius:11px}
+#details .dayCancel{width:auto;margin:0;height:38px;font-size:11px;padding:0 11px;border-radius:10px}
+#details .entry{padding-top:10px;margin-top:10px}
+#details .entry small{margin:3px 0 0}
+#details>p{margin:10px 0 0;font-size:12px}
+#details .personLine{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px}
+#details .typeLabel{display:inline-block;background:var(--tint);color:var(--tone);padding:2px 7px;font-size:11px;margin:0}
+#details .bookingTime{font-size:12px;font-variant-numeric:tabular-nums;display:flex;gap:5px;align-items:center;margin:4px 0 0;font-weight:600}
+#details .bookingTime:before{content:"";width:11px;height:11px;border:1.3px solid currentColor;border-radius:50%;background:linear-gradient(currentColor,currentColor) 50% 28%/1px 35% no-repeat,linear-gradient(currentColor,currentColor) 72% 55%/32% 1px no-repeat}
+.tag.leave{display:block;background:#d9eafb;color:#173e69;font-size:clamp(9px,2.25vw,11px);font-weight:600;line-height:16px;padding:0 1px}
+.typeLabel{display:table;font-size:12px;line-height:1.4;letter-spacing:0;padding:3px 8px;border-radius:7px;margin:4px 0;overflow-wrap:anywhere;background:var(--tone);color:white;font-weight:650}
+@media(max-width:789px){.day{font-size:12px;min-height:clamp(57px,8vh,74px)}.weekday{font-size:10px}#month{font-size:16px}}
 .holidayInfo{padding:10px;margin-top:10px;border-radius:12px;font-weight:650}
 .dayBooking,.dayCancel{display:block;width:100%;height:46px;padding:0 12px;font-size:14px;font-weight:650;border:0;border-radius:12px;margin-top:8px;flex:none}
 .timeToggle{display:flex;align-items:center;gap:9px;cursor:pointer;min-height:44px;margin:8px 0 0}
@@ -109,7 +107,7 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 .bookingTime{display:block;font-size:13px;font-weight:700;margin-top:4px}
 </style>
 <div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
-<main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div><details class="typeKey" id="typeKey" hidden><summary>Leave type key</summary><div id="typeList"></div></details></section>
+<main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div></section>
 <section id="details" aria-labelledby="dayTitle" aria-live="polite"></section>
 <small id="note"></small></div></main><nav><button id="home"><span></span>Calendar</button><button id="mine"><span></span>My Cuti</button><button id="book"><span></span>Book</button><button id="staff"><span></span><b id="staffLabel">Staff</b><i id="waiting"></i></button><button id="more"><span></span>More</button></nav>
 <dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="body"></div><div role="alert" id="error"></div></dialog><div id="toast" role="status"></div>
@@ -183,23 +181,19 @@ const leaveCodes={"Annual Leave":"AL","Emergency Leave":"EL","Cuti Gantian":"CG"
 function visibleType(x){
  return (admin||own(x))&&types.includes(x.type)?x.type:''
 }
-function renderKey(used){
- const list=$('typeList');list.replaceChildren();
- $('typeKey').hidden=!used.size;
- for(const name of types){
-  if(!used.has(name))continue;
-  const code=leaveCodes[name],line=el('div','','row lt'+code);
-  line.append(el('span',code,'typeCode'),el('span',name));list.append(line)
- }
-}
 function card(p,x,review=false){
  const box=el('div','','entry'),row=el('div','','row'),info=el('div','','flex');
- const type=visibleType(x);
- info.append(el('b',x.name),type?el('span',type,'typeLabel lt'+leaveCodes[type]):el('small','Leave'),el('small',fmt(x.start)+(x.end===x.start?'':' – '+fmt(x.end))));
- info.append(el('span',timeText(x)+(x.period&&x.start!==x.end?' daily':''),'bookingTime'));
- if(x.existing)info.append(el('small',x.uid.startsWith('pre_')?'Not linked to an account':'Existing leave'));
- if(x.bookedBy)info.append(el('small','Booked by '+(team.find(v=>v.id===x.bookedBy)?.name||'admin')));
- row.append(el('span',x.name.slice(0,2),'avatar'),info);if(x.status!=='Approved')row.append(badge(x.status));box.append(row);p.append(box);
+ const type=visibleType(x),daily=p===$('details'),multi=x.start!==x.end;
+ const line=el('div','','personLine');
+ line.append(el('b',x.name));
+ if(type)line.append(el('span',type,'typeLabel lt'+leaveCodes[type]));
+ info.append(line);
+ if(!daily||multi)info.append(el('small',fmt(x.start)+(multi?' – '+fmt(x.end):'')));
+ info.append(el('span',timeText(x)+(x.period&&multi?' daily':''),'bookingTime'));
+ if(x.existing&&(!daily||x.uid.startsWith('pre_')))info.append(el('small',x.uid.startsWith('pre_')?'Not linked to an account':'Existing leave'));
+ if(x.bookedBy&&(!daily||x.bookedBy!==x.uid))info.append(el('small','Booked by '+(team.find(v=>v.id===x.bookedBy)?.name||'admin')));
+ if(!daily)row.append(el('span',x.name.slice(0,2),'avatar'));
+ row.append(info);if(x.status!=='Approved')row.append(badge(x.status));box.append(row);p.append(box);
  if(admin&&x.uid.startsWith('pre_'))action(box,'Link to registered staff',()=>linkLeave(x),'wide');
  if(!review&&(admin||own(x))&&x.status!=='Rejected'){
 
@@ -245,35 +239,28 @@ function render(){
  const off=(new Date(y,m,1).getDay()+6)%7;
  for(let j=0;j<off;j++)g.append(el('div',''));
 
- const now=today(),usedTypes=new Set();
+ const now=today();
  for(let j=1;j<=new Date(y,m+1,0).getDate();j++){
   let k=key(new Date(y,m,j)),b=el('button',String(j),'day '+(k===selected?'selected':(j+off-1)%7>=5?'weekend':'')+(k===now?' current':''));
-  let list=calendarBookings(k);b.setAttribute('aria-pressed',String(k===selected));
+  const list=[...new Map(calendarBookings(k).map(x=>[x.uid||x.name,x])).values()];b.setAttribute('aria-pressed',String(k===selected));
   b.onclick=()=>{
    selected=k;render();
    const details=$('details');
    details.scrollIntoView({block:details.offsetHeight>window.innerHeight-130?'start':'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
   };
-  b.ariaLabel=fmt(k)+' '+list.map(x=>[x.name,visibleType(x)].filter(Boolean).join(' · ')).join(', ');
+  b.ariaLabel=fmt(k)+' '+list.map(x=>x.name).join(', ');
   const holiday=klHoliday(k);
   if(holiday){
    const tag=el('span',shortHoliday(holiday),'tag holiday');
    tag.title=holiday;b.ariaLabel+=' · '+holiday;b.append(tag)
   }
   list.forEach(x=>{
-   const type=visibleType(x),code=leaveCodes[type];
-   const tag=el('span','','tag leave'+(type?' lt'+code:''));
-   tag.title=[x.name,type].filter(Boolean).join(' · ');
-   tag.append(el('span',x.name,'leaveName'));
-   if(type){
-    usedTypes.add(type);
-    tag.append(el('span',code,'typeCode'))
-   }
+   const tag=el('span',x.name,'tag leave');
+   tag.title=x.name;
    b.append(tag)
   });
   g.append(b)
  }
- renderKey(usedTypes);
  dayView(selected)
 }
 function dayView(k){
