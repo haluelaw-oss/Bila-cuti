@@ -50,29 +50,9 @@ service cloud.firestore {
    return d.uid.matches('pre_[0-9a-f-]{36}') && d.get('existing',false)==true
     && d.status=='Approved' && d.name is string && d.name.size()>0 && d.name.size()<=60;
   }
-  function metadata(d,id){
+  function metadata(d){
    return d.get('subject','') is string && d.get('subject','').size()<=100
-    && d.get('notes','') is string && d.get('notes','').size()<=1600
-    && (!('fileName' in d) || (d.fileName is string && d.fileName.size()>0 && d.fileName.size()<=180
-     && existsAfter(/databases/$(database)/documents/bcFiles/$(id))));
-  }
-  match /bcFiles/{id}{
-   function readable(){
-    let b=get(/databases/$(database)/documents/bcLeave/$(id)).data;
-    return admin() || b.uid==me() || ('event' in b && me() in b.event.participants);
-   }
-   function parent(){
-    let b=getAfter(/databases/$(database)/documents/bcLeave/$(id)).data;
-    return (admin() || b.uid==me()) && (('event' in b && 'fileName' in b) ||
-     (!('event' in b) && 'fileName' in getAfter(/databases/$(database)/documents/bcTypes/$(id)).data));
-   }
-   allow get: if member() && readable();
-   allow create: if member() && request.resource.data.keys().hasOnly(['content'])
-    && request.resource.data.content is bytes && request.resource.data.content.size()>0
-    && request.resource.data.content.size()<=750000
-    && !exists(/databases/$(database)/documents/bcLeave/$(id)) && parent();
-   allow delete: if member() && (admin() || get(/databases/$(database)/documents/bcLeave/$(id)).data.uid==me())
-    && !existsAfter(/databases/$(database)/documents/bcLeave/$(id));
+    && d.get('notes','') is string && d.get('notes','').size()<=1600;
   }
   match /bcLeave/{id}{
    allow read: if member();
@@ -88,13 +68,13 @@ service cloud.firestore {
      && t.from<t.to;
    }
    function validEvent(d){
-    return d.keys().hasOnly(['uid','name','event','notes','fileName','start','end','period','status','created','by','bookedBy'])
+    return d.keys().hasOnly(['uid','name','event','notes','start','end','period','status','created','by','bookedBy'])
      && d.uid=='evt_'+id && d.by==me() && d.bookedBy==me() && d.status=='Approved'
      && d.name is string && d.name.size()>0 && d.name.size()<=100
      && d.event is map && d.event.keys().hasOnly(['participants','type'])
      && d.event.participants is map && d.event.participants.size()<=100
      && d.event.type in ['Annual Leave','Emergency Leave','Cuti Gantian','Cuti Tidak Berekod','MC','Kelepasan','Pergerakan','Meeting','Operasi','Other']
-     && d.created==request.time && metadata(d,id)
+     && d.created==request.time && metadata(d)
      && (!('period' in d) || validPeriod(d.period))
      && d.start.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && d.end.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && d.start<=d.end;
    }
@@ -132,7 +112,7 @@ service cloud.firestore {
     && resource.data.uid.matches('pre_[0-9a-f-]{36}')
     && getAfter(/databases/$(database)/documents/bcLeave/$(id)).data.uid==request.resource.data.uid;
    allow read: if member() && (admin() || resource.data.uid==me());
-   allow create: if member() && request.resource.data.keys().hasOnly(['uid','type','subject','notes','fileName']) && metadata(request.resource.data,id)
+   allow create: if member() && request.resource.data.keys().hasOnly(['uid','type','subject','notes']) && metadata(request.resource.data)
     && (request.resource.data.uid==me() || admin()) && request.resource.data.type in ['Annual Leave','Emergency Leave','Cuti Gantian','Cuti Tidak Berekod','MC','Kelepasan','Pergerakan','Meeting','Operasi','Other']
     && !exists(/databases/$(database)/documents/bcLeave/$(id))
     && getAfter(/databases/$(database)/documents/bcLeave/$(id)).data.uid==request.resource.data.uid;
