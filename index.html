@@ -117,6 +117,11 @@ header strong{font-size:clamp(16px,5.1vw,22px);white-space:nowrap;letter-spacing
 .place{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
 nav b{font-weight:inherit}
 @media(max-width:395px){nav button{font-size:10px;white-space:nowrap}#mine{flex:1.25}}
+.kindSwitch{display:flex;gap:5px;background:var(--bg);padding:4px;border-radius:15px;margin-top:12px}.kindSwitch button{flex:1;border:none;background:transparent}.kindSwitch [aria-pressed=true]{background:var(--ink);color:white}
+.roster{max-height:155px;overflow:auto;margin:5px 0;border-bottom:1px solid var(--line)}.roster label{display:flex;align-items:center;gap:9px;margin:0;padding:9px 3px;overflow-wrap:anywhere}.roster input{height:19px;width:19px;flex:none;accent-color:var(--main)}
+.attendees{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.attendees>*{font-size:12px;padding:5px 9px;background:var(--bg);border-radius:9px;overflow-wrap:anywhere}
+textarea{display:block;width:100%;padding:10px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;resize:vertical;background:var(--paper);color:var(--text)}
+#activityFile{font-size:13px;padding:10px 5px}.tag.eventTag{display:block;background:#ffdfad;color:#743606;font-weight:700}.description{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:6px 0}.fileBtn{overflow-wrap:anywhere;font-size:13px}
 </style>
 <div id="front"><div class="welcome"><img src="./icon.svg?v=4" width="64" height="64" alt=""><h1>CBRNE ZON1</h1><small id="subtitle">Kuala Lumpur · Jadual staf</small><div class="langs" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="ms" aria-label="Bahasa Melayu" aria-pressed="true">BM</button><button type="button" data-lang="en" aria-label="English" aria-pressed="false">ENG</button></div><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>CBRNE <i>ZON1</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Tema"></button><button id="theme" aria-label="Mod gelap"></button><button id="bell" aria-label="Notifikasi"><span id="count"></span></button></div></div></header>
 <main><button id="notice"></button><div class="layout"><section><div class="place"><small>Kuala Lumpur</small><div class="langs" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="ms" aria-label="Bahasa Melayu" aria-pressed="true">BM</button><button type="button" data-lang="en" aria-label="English" aria-pressed="false">ENG</button></div></div><div class="bar"><div><h2 id="month"></h2></div><div class="row"><button id="today">Hari ini</button><button id="prev" aria-label="Bulan sebelumnya">‹</button><button id="next" aria-label="Bulan seterusnya">›</button></div></div><div class="grid" id="calendar"></div></section>
@@ -444,7 +449,7 @@ function own(x){return cloud?x.uid===user.uid:admin||x.name===sample()}
 function seenKey(x){return 'bc-read-'+(cloud?user.uid:'demo-'+sample())+'-'+x.id+'-'+x.status}
 function unread(){
  return bookings.filter(x=>!x.existing&&x.status!=='Pending'&&!localStorage[seenKey(x)]&&
-  (admin?x.uid!==user.uid&&!x.bookedBy&&!x.by&&x.status==='Approved':own(x)&&!!(x.bookedBy||x.by)))
+  (x.event?involved(x,user.uid)&&x.bookedBy!==user.uid:admin?x.uid!==user.uid&&!x.bookedBy&&!x.by&&x.status==='Approved':own(x)&&!!(x.bookedBy||x.by)))
 }
 function timeText(x){
  const t=x.period;
@@ -475,7 +480,7 @@ $('notice').onclick=alerts;
 
 const leaveCodes={"Annual Leave":"AL","Emergency Leave":"EL","Cuti Gantian":"CG","Cuti Tidak Berekod":"CTB","MC":"MC","Kelepasan":"KLP","Pergerakan":"PG","Meeting":"MTG","Operasi":"OPS","Other":"OTH"};
 function visibleType(x){
- return (admin||own(x))&&types.includes(x.type)?x.type:''
+ return x.event?x.event.type:(admin||own(x))&&types.includes(x.type)?x.type:''
 }
 function card(p,x,review=false){
  const box=el('div','','entry'),row=el('div','','row'),info=el('div','','flex');
@@ -484,6 +489,13 @@ function card(p,x,review=false){
  line.append(el('b',x.name));
  if(type)line.append(el('span',jenis(type),'typeLabel lt'+leaveCodes[type]));
  info.append(line);
+ if(x.subject&&!x.event)info.append(el('b',x.subject,'description'));
+ if(x.notes)info.append(el('div',x.notes,'description'));
+ if(x.event){
+  const names=Object.values(x.event.participants);
+  if(names.length){const chips=el('div','','attendees');for(const name of names)chips.append(el('span',name));info.append(el('small',ui('Staf terlibat','Staff involved')+' ('+names.length+')'),chips)}
+ }
+ if(x.fileName&&(admin||own(x)||involved(x,user.uid)))action(info,'↓ '+x.fileName,()=>downloadDoc(x),'wide fileBtn');
  if(!daily||multi)info.append(el('small',fmt(x.start)+(multi?' – '+fmt(x.end):'')));
  info.append(el('span',timeText(x)+(x.period&&multi?tr(' setiap hari'):''),'bookingTime'));
  if(x.existing&&(!daily||x.uid.startsWith('pre_')))info.append(el('small',x.uid.startsWith('pre_')?tr('Belum dipautkan ke akaun'):tr('Tempahan sedia ada')));
@@ -551,7 +563,7 @@ function render(){
    tag.title=tr(holiday);b.ariaLabel+=' · '+tr(holiday);b.append(tag)
   }
   list.forEach(x=>{
-   const tag=el('span',x.name,'tag leave');
+   const tag=el('span',x.name,x.event?'tag eventTag':'tag leave');
    tag.title=x.name;
    b.append(tag)
   });
@@ -575,7 +587,7 @@ function dayView(k){
 function update(list){
  const previous=new Map(bookings.map(x=>[x.id,x.status]));bookings=list;render();
  const item=unread().find(x=>!previous.has(x.id)||previous.get(x.id)==='Pending');
- if(item)toast((admin?item.name+tr(' telah membuat tempahan'):item.status==='Approved'?tr('Tempahan disimpan'):tr('Tempahan ')+tr(statusBM[item.status]).toLowerCase())+' · '+range(item))
+ if(item)toast((item.event?item.name:admin?item.name+tr(' telah membuat tempahan'):item.status==='Approved'?tr('Tempahan disimpan'):tr('Tempahan ')+tr(statusBM[item.status]).toLowerCase())+' · '+range(item))
 
 }
 window.addEventListener('storage',e=>{if(e.key?.startsWith('bc-read-')&&cloud)render()});
@@ -629,13 +641,77 @@ function linkLeave(x){
  })
 }
 let refreshBook;
+const ui=(ms,en)=>language==='en'?en:ms;
+const involved=(x,id)=>!!x.event && Object.hasOwn(x.event.participants,id);
+const fileTypes={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+function fileType(name){const ext=name.split('.').pop().toLowerCase();return Object.hasOwn(fileTypes,ext)?fileTypes[ext]:null}
+async function downloadDoc(x){
+ const snap=await sdk.getDocFromServer(ref('bcFiles',x.id));
+ if(!snap.exists())throw Error(ui('Fail tidak ditemui.','File not found.'));
+ const name=x.fileName.replace(/[^a-z0-9_. ()-]/gi,'_');
+ const url=URL.createObjectURL(new Blob([snap.data().content.toUint8Array()],{type:'application/octet-stream'}));
+ const link=document.createElement('a');link.href=url;link.download=fileType(name)?name:'document.bin';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+function activityFields(p,isAdmin,preselect){
+ const picked=new Map(),switcher=el('div','','kindSwitch'),single=el('button',ui('Individu','Individual')),group=el('button',ui('Acara','Event'));
+ if(isAdmin){switcher.append(single,group);p.append(switcher)}
+ const individual=el('div',''),panel=el('div','','picker'),roster=el('div','','roster'),chips=el('div','','attendees');
+ p.append(individual,panel);panel.hidden=true;
+ let search;
+ if(isAdmin){
+  search=field(panel,ui('Staf terlibat','Staff involved'),'search','');search.id='attendeeSearch';panel.children[0].htmlFor=search.id;
+  search.placeholder=tr('Cari staf');panel.append(chips,roster);search.oninput=draw
+ }
+ function members(){
+  return [...new Map([...directoryMembers().filter(v=>['staff','admin'].includes(v.role)),...offlineProfiles(),{id:user.uid,name:user.name}].map(v=>[v.id,v])).values()].sort((a,b)=>a.name.localeCompare(b.name))
+ }
+ function draw(){
+  const list=members();chips.replaceChildren();roster.replaceChildren();
+  for(const [id,name] of picked){
+   const chip=el('button',name+' ×');chip.onclick=()=>{picked.delete(id);draw()};chips.append(chip)
+  }
+  for(const v of list.filter(x=>staffKey(x.name).includes(staffKey(search.value)))){
+   const label=el('label',''),box=el('input','');box.type='checkbox';box.checked=picked.has(v.id);
+   box.onchange=()=>{if(box.checked)picked.set(v.id,v.name);else picked.delete(v.id);draw()};
+   label.append(box,el('span',staffLabelName(v)));roster.append(label)
+  }
+  if(!roster.children.length)roster.append(el('small',tr('Tiada nama yang sepadan.')))
+ }
+ const heading=el('label',''),title=el('input',''),note=el('textarea',''),nl=el('label',ui('Butiran (pilihan)','Details (optional)'));
+ title.id=heading.htmlFor='activityTitle';title.maxLength=100;title.value='';title.placeholder=ui('Contoh: Mesyuarat penyelarasan','e.g. Coordination meeting');
+ note.id=nl.htmlFor='activityNote';note.maxLength=1600;note.value='';note.rows=3;note.placeholder=ui('Lokasi, agenda atau arahan','Location, agenda or instructions');
+ const file=el('input',''),fl=el('label',ui('Lampiran (pilihan)','Attachment (optional)')),privacy=el('small','');
+ file.type='file';file.accept='.pdf,.jpg,.jpeg,.png,.docx';file.id=fl.htmlFor='activityFile';
+ const clear=el('button',ui('Buang fail','Remove file'));clear.hidden=true;clear.onclick=()=>{file.value='';clear.hidden=true};file.onchange=()=>{clear.hidden=!file.files.length};
+ const append=()=>p.append(heading,title,nl,note,fl,file,clear,el('small','PDF, DOCX, JPG, PNG · '+ui('Maksimum 750 KB','Up to 750 KB')),privacy);
+ function mode(event){
+  panel.hidden=!event;individual.hidden=event;single.setAttribute('aria-pressed',String(!event));group.setAttribute('aria-pressed',String(event));
+  heading.textContent=event?ui('Tajuk acara *','Event title *'):ui('Tajuk aktiviti (pilihan)','Activity title (optional)');
+  privacy.textContent=event?ui('Semua ahli boleh melihat acara, butiran dan senarai staf. Lampiran hanya untuk staf terlibat dan pentadbir.','All members see the event, details and staff list. Only participants and admins can download the file.'):ui('Tajuk, butiran dan lampiran hanya untuk staf berkenaan dan pentadbir.','Only the selected staff member and admins can view the title, details and file.');
+  if(event){if(!picked.size&&preselect){const v=members().find(v=>v.id===preselect);if(v)picked.set(v.id,v.name)}draw()}
+ }
+ mode(false);
+ return {individual,append,title,file,setup(preview){group.onclick=()=>{mode(true);preview()};single.onclick=()=>{mode(false);preview()};title.oninput=preview},
+ get event(){return !panel.hidden},
+ values(){const f=file.files?.[0];return {...(title.value.trim()?{subject:title.value.trim()}:{}),...(note.value.trim()?{notes:note.value.trim()}:{}),...(f?{fileName:f.name}:{})}},
+ participants(){return Object.fromEntries(picked)},
+ validate(){
+  if(!panel.hidden){
+   if(!title.value.trim())throw Error(ui('Masukkan tajuk acara.','Enter an event title.'));
+   if(picked.size>100||[...picked].some(([id,name])=>!members().some(v=>v.id===id&&v.name===name)))throw Error(ui('Semak senarai staf (maksimum 100).','Check the staff list (up to 100).'))
+  }
+  const f=file.files?.[0];if(f&&(!fileType(f.name)||f.name.length>180||!f.size||f.size>750000))throw Error(ui('Pilih PDF, DOCX, JPG atau PNG sehingga 750 KB.','Select a PDF, DOCX, JPG or PNG up to 750 KB.'))
+ }}
+}
 function book(existing=false,preselect=null,initialName=''){
  existing=existing===true&&admin;
  if(!cloud)return;
  const p=open(existing?tr('Rekod tempahan sedia ada'):tr('Tempah tarikh')),session=cloud,actor=user.uid,isAdmin=admin;
+ const activity=activityFields(p,isAdmin,preselect),individual=activity.individual;
  let choices=[{id:actor,name:user.name}];
  refreshBook=null;
- const s=field(p,tr('Nama staf'),'text',isAdmin?actor:user.name,isAdmin?[]:null);
+ const s=field(individual,tr('Nama staf'),'text',isAdmin?actor:user.name,isAdmin?[]:null);
  if(isAdmin){
   function populate(value){
    choices=[{id:actor,name:user.name},...team.filter(x=>x.role==='staff'&&x.id!==actor).sort((a,b)=>a.name.localeCompare(b.name)),...offlineProfiles()];
@@ -654,11 +730,11 @@ function book(existing=false,preselect=null,initialName=''){
  const temp='pre_'+crypto.randomUUID();
  let addName;
  if(manual){
-  addName=action(p,tr('＋ Tambah staf belum berdaftar'),()=>{s.value='new';preview();manual.focus()},'wide');
+  addName=action(individual,tr('＋ Tambah staf belum berdaftar'),()=>{s.value='new';preview();manual.focus()},'wide');
   extra.append(el('small',tr('Nama disimpan bersama tempahan. Staf akan menetapkan PIN sendiri semasa mendaftar.')));
-  manual.id='newStaffName';extra.children[0].htmlFor=manual.id;p.append(extra);manual.maxLength=60;manual.style.textTransform='uppercase';extra.hidden=s.value!=='new'}
+  manual.id='newStaffName';extra.children[0].htmlFor=manual.id;individual.append(extra);manual.maxLength=60;manual.style.textTransform='uppercase';extra.hidden=s.value!=='new'}
  const target=()=>manual&&s.value==='new'?{id:temp,name:manual.value.trim().replace(/\s+/g,' ').toUpperCase()}:isAdmin?choices.find(v=>v.id===s.value):choices[0];
- const t=field(p,tr('Jenis aktiviti'),'','',['',...types]),a=field(p,tr('Tarikh mula'),'date',selected),b=field(p,tr('Tarikh akhir'),'date',selected);
+ const t=field(p,tr('Jenis aktiviti'),'','',['',...types]);activity.append();const a=field(p,tr('Tarikh mula'),'date',selected),b=field(p,tr('Tarikh akhir'),'date',selected);
  const toggle=el('label','','timeToggle'),timed=el('input','');
  timed.type='checkbox';timed.checked=false;timed.setAttribute('role','switch');
  timed.setAttribute('aria-controls','bookingHours');
@@ -683,7 +759,8 @@ function book(existing=false,preselect=null,initialName=''){
   const person=target();
   const imported=existing||person?.id?.startsWith('pre_');
   const timing=getPeriod();
-  return {...(timing?{period:timing}:{}),...(imported?{existing:true}:{}),name:person?.name,uid:person?.id,type:t.value,start:a.value,end:b.value,status:'Approved'}
+  if(activity.event)return {...(timing?{period:timing}:{}),...activity.values(),name:activity.title.value.trim(),event:{participants:activity.participants(),type:t.value},type:t.value,start:a.value,end:b.value,status:'Approved'};
+  return {...activity.values(),...(timing?{period:timing}:{}),...(imported?{existing:true}:{}),name:person?.name,uid:person?.id,type:t.value,start:a.value,end:b.value,status:'Approved'}
  }
  function preview(){
   extra.hidden=s.value!=='new';if(manual)addName.hidden=!extra.hidden;
@@ -692,6 +769,7 @@ function book(existing=false,preselect=null,initialName=''){
   summary.textContent=x.period&&validHours(x.period)?timeText(x)+(x.start!==x.end?tr(' setiap hari'):''):''; 
   if(x.period&&(!x.period.from||!x.period.to)){hint.textContent=tr('Pilih waktu mula dan tamat.');return}
   if(!validHours(x.period)){hint.textContent=tr('Waktu tamat mesti selepas waktu mula pada hari yang sama.');return}
+  if(x.event){hint.textContent=x.name?x.name+' · '+range(x):ui('Masukkan tajuk acara.','Enter an event title.');return}
   if(!x.name){hint.textContent=s.value==='new'?tr('Masukkan nama staf.'):tr('Pilih staf.');return}
   if(!x.start||!x.end||x.start>x.end){hint.textContent=tr('Semak tarikh.');return}
   const overlap=conflict(x,bookings);
@@ -700,23 +778,28 @@ function book(existing=false,preselect=null,initialName=''){
   hint.textContent=!parts.length?tr('Tarikh ini sudah ditempah.'):tr('Tempahan untuk ')+x.name+' · '+parts.map(range).join(', ')
  }
  a.onchange=()=>{b.min=a.value;if(b.value<a.value)b.value=a.value;preview()};
- b.onchange=s.onchange=preview;if(manual)manual.oninput=preview;preview();
+ activity.setup(preview);b.onchange=s.onchange=preview;if(manual)manual.oninput=preview;preview();
  action(p,existing?tr('Simpan tempahan'):tr('Tempah tarikh'),async()=>{
   const x=draft();
+  activity.validate();const attachment=activity.file.files?.[0];
   if(!types.includes(x.type))throw Error(tr('Pilih jenis aktiviti.'));
   if(x.uid===temp&&[...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===x.name))throw Error(tr('Nama sudah disenaraikan. Pilih nama staf atau semak status dalam menu Staf.'));
-  if(!x.name||x.name.length>60||!x.start||!x.end||x.end<x.start)throw Error(tr('Semak nama dan tarikh.'));
+  if(!x.name||x.name.length>(x.event?100:60)||!x.start||!x.end||x.end<x.start)throw Error(tr('Semak nama dan tarikh.'));
   if(session!==cloud||user?.uid!==actor)throw Error(tr('Buka semula borang tempahan.'));
   if(x.period&&(!x.period.from||!x.period.to))throw Error(tr('Pilih waktu mula dan tamat.'));
   if(!validHours(x.period))throw Error(tr('Waktu tamat mesti selepas waktu mula pada hari yang sama.'));
-  const list=await session.current(x.uid);
+  const list=x.event?[]:await session.current(x.uid);
   const overlap=conflict(x,list);
   if(overlap)throw Error(conflictText(overlap));
   const parts=gaps(x,list,x.uid);
   if(!parts.length)throw Error(tr('Waktu ini sudah ditempah pada semua tarikh yang dipilih. Tiada tempahan baharu dibuat.'));
   const rows=parts.map(v=>({...x,...v,id:crypto.randomUUID()}));
   if(session!==cloud||!modal.open||!p.contains(s)||JSON.stringify(draft())!==JSON.stringify(x))throw Error(tr('Semak semula pilihan anda.'));
-  try{await session.add(rows)}catch(e){
+  if(attachment&&rows.length>1)throw Error(ui('Lampirkan fail untuk satu julat tarikh tanpa tempahan lain.','Attach the file to a single uninterrupted date range.'));
+  const content=attachment?new Uint8Array(await attachment.arrayBuffer()):null;
+  if(session!==cloud||!modal.open||!p.contains(s)||attachment!==activity.file.files?.[0]||JSON.stringify(draft())!==JSON.stringify(x))throw Error(tr('Semak semula pilihan anda.'));
+  try{await session.add(rows,content)}catch(e){
+   if(e.code==='permission-denied'&&(x.event||x.subject||x.notes||content))throw Error(ui('Tempahan disekat. Minta pentadbir menyemak akses dan menerbitkan peraturan Firestore untuk acara dan lampiran.','Booking blocked. Ask the admin to check access and publish the event and attachment rules.'));
    if(e.code==='permission-denied'&&x.period)throw Error(tr('Tempahan mengikut waktu disekat. Minta pentadbir menyemak peraturan waktu tempahan dalam Firestore.'));
    if(e.code==='permission-denied')throw Error(tr('Tempahan disekat. Pastikan peraturan Firestore terkini telah diterbitkan dan akaun staf masih aktif.'));
    throw e
@@ -877,7 +960,7 @@ function showStaff(){
      }),'wide danger')
     }
    }
-   const records=bookings.filter(v=>manager?v.uid===x.id:v.name===x.name);
+   const records=bookings.filter(v=>involved(v,x.id)||(manager?v.uid===x.id:v.name===x.name));
    body.append(el('small',records.filter(v=>v.status==='Approved').length+tr(' tempahan')));
    if(records.length)action(body,tr('Lihat tempahan'),()=>{
     const page=open(x.name);action(page,tr('Kembali ke Staf'),showStaff,'wide');records.forEach(v=>card(page,v,x.role!=='unregistered'))
@@ -889,7 +972,7 @@ function showStaff(){
  refreshDirectory=()=>{if(modal.open&&search.isConnected)draw()};
 }
 $('staff').onclick=showStaff;
-$('mine').onclick=()=>{let p=open(tr('Jadual Saya'));bookings.filter(own).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p',tr('Belum ada tempahan.')))};
+$('mine').onclick=()=>{let p=open(tr('Jadual Saya'));bookings.filter(x=>own(x)||involved(x,user.uid)).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p',tr('Belum ada tempahan.')))};
 $('bell').onclick=inbox;$('book').onclick=book;
 $('close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target!==modal||!e.detail)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()};
 for(let [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{let d=new Date(selected+'T12:00');selected=key(new Date(d.getFullYear(),d.getMonth()+step,1));render()};
@@ -1035,7 +1118,7 @@ async function connect(account,name,code){
   }
  }
  function merge(){
-  let list=data.map(x=>({...x,type:details[x.id]}));
+  let list=data.map(x=>({...x,...details[x.id]}));
   if(!ready){bookings=list;render();ready=true}else update(list)
  }
  const failed=()=>{logout();$('frontError').textContent=tr('Sambungan atau akses berubah. Log masuk semula.')};
@@ -1077,7 +1160,7 @@ async function connect(account,name,code){
     if(v.end<cutoff||v.status==='Rejected')continue;
     const changes=sdk.writeBatch(db);
     if(v.start<cutoff)changes.update(row.ref,{end:prior});
-    else{changes.delete(row.ref);changes.delete(ref('bcTypes',row.id))}
+    else{changes.delete(row.ref);changes.delete(ref('bcTypes',row.id));if((await sdk.getDocFromServer(ref('bcTypes',row.id))).data()?.fileName)changes.delete(ref('bcFiles',row.id))}
     await changes.commit()
    }
    await sdk.updateDoc(memberRef,{role:'deleted'});
@@ -1105,28 +1188,36 @@ async function connect(account,name,code){
    const q=sdk.query(sdk.collection(db,'bcLeave'),sdk.where('uid','==',owner));
    return (await sdk.getDocsFromServer(q)).docs.map(d=>d.data())
   },
-  async add(rows){
+  async add(rows,content){
    const b=sdk.writeBatch(db);
-   for(const {id,type,...item} of rows){
+   for(const {id,type,subject,notes,fileName,...item} of rows){
+    if(content)b.set(ref('bcFiles',id),{content:sdk.Bytes.fromUint8Array(content)});
+    const meta={...(subject?{subject}:{}),...(notes?{notes}:{}),...(fileName?{fileName}:{})};
+    if(item.event){
+     if(profile.role!=='admin')throw Error(tr('Akses pentadbir diperlukan.'));
+     delete meta.subject;
+     b.set(ref('bcLeave',id),{...item,...meta,uid:'evt_'+id,by:uid,bookedBy:uid,created:sdk.serverTimestamp()});
+     continue
+    }
     const direct=profile.role==='admin';
     const owner=direct?item.uid:uid;
     const data={...item,uid:owner,created:sdk.serverTimestamp(),status:'Approved'};
     if(direct){data.by=uid;data.bookedBy=uid}else data.name=profile.name;
     b.set(ref('bcLeave',id),data);
-    b.set(ref('bcTypes',id),{uid:owner,type});
+    b.set(ref('bcTypes',id),{uid:owner,type,...meta});
    }
    await b.commit()
   },
   async change(x){
    const r=ref('bcLeave',x.id);
 
-   const b=sdk.writeBatch(db);b.delete(r);b.delete(ref('bcTypes',x.id));await b.commit()
+   const b=sdk.writeBatch(db);b.delete(r);if(!x.event)b.delete(ref('bcTypes',x.id));if(x.fileName)b.delete(ref('bcFiles',x.id));await b.commit()
   }
  };
  modal.close();$('signin').replaceChildren();$('front').hidden=true;bookings=[];people=[];render();
  const typesRef=sdk.collection(db,'bcTypes');
  watch(admin?typesRef:sdk.query(typesRef,sdk.where('uid','==',uid)),s=>{
-  details=Object.fromEntries(s.docs.map(d=>[d.id,d.data().type]));merge()
+  details=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));merge()
  });
  watch(sdk.collection(db,'bcMembers'),s=>{
   team=s.docs.map(d=>({...d.data(),id:d.id}));
