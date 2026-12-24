@@ -122,6 +122,12 @@ nav b{font-weight:inherit}
 .attendees{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.attendees>*{font-size:12px;padding:5px 9px;background:var(--bg);border-radius:9px;overflow-wrap:anywhere}
 textarea{display:block;width:100%;padding:10px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;resize:vertical;background:var(--paper);color:var(--text)}
 .tag.eventTag{display:block;background:#ffdfad;color:#743606;font-weight:700}.description{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:6px 0}
+.scheduleDates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.scheduleDates>div{min-width:0}.scheduleDates input{padding:5px;font-size:14px;width:100%;min-width:0}
+.kindSwitch{margin-bottom:14px}.picker:not([hidden]),.driveBox{border:1px solid var(--line);border-radius:14px;margin:12px 0;padding:0 12px 10px}
+.picker summary,.driveBox summary{cursor:pointer;font-weight:650;padding:12px 0 4px;min-height:40px}.picker summary small,.driveBox summary small{float:right;font-weight:500;margin:0}.picker label{margin:5px 0}.picker .attendees{margin:0;gap:4px}.picker .attendees:not(:empty){margin-top:7px}.picker .attendees button{min-height:32px}.driveBox small{line-height:1.4;margin:6px 0;display:block}
+.driveLink{display:block;text-align:center;font-size:13px;font-weight:650;color:var(--text);background:var(--bg);padding:11px;border-radius:10px;border:1px solid var(--line);margin:9px 0;text-decoration:none}
+#activityNote{min-height:74px}.roster{max-height:185px}.roster label{padding:6px 2px}.entry .driveLink{text-align:left;display:inline-block}
+@media(max-width:350px){.scheduleDates{grid-template-columns:1fr;gap:0}.driveBox summary small{float:none}}
 </style>
 <div id="front"><div class="welcome"><img src="./icon.svg?v=4" width="64" height="64" alt=""><h1>CBRNE ZON1</h1><small id="subtitle">Kuala Lumpur · Jadual staf</small><div class="langs" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="ms" aria-label="Bahasa Melayu" aria-pressed="true">BM</button><button type="button" data-lang="en" aria-label="English" aria-pressed="false">ENG</button></div><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>CBRNE <i>ZON1</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Tema"></button><button id="theme" aria-label="Mod gelap"></button><button id="bell" aria-label="Notifikasi"><span id="count"></span></button></div></div></header>
 <main><button id="notice"></button><div class="layout"><section><div class="place"><small>Kuala Lumpur</small><div class="langs" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="ms" aria-label="Bahasa Melayu" aria-pressed="true">BM</button><button type="button" data-lang="en" aria-label="English" aria-pressed="false">ENG</button></div></div><div class="bar"><div><h2 id="month"></h2></div><div class="row"><button id="today">Hari ini</button><button id="prev" aria-label="Bulan sebelumnya">‹</button><button id="next" aria-label="Bulan seterusnya">›</button></div></div><div class="grid" id="calendar"></div></section>
@@ -490,7 +496,7 @@ function card(p,x,review=false){
  if(type)line.append(el('span',jenis(type),'typeLabel lt'+leaveCodes[type]));
  info.append(line);
  if(x.subject&&!x.event)info.append(el('b',x.subject,'description'));
- if(x.notes)info.append(el('div',x.notes,'description'));
+ if(x.notes)displayNotes(info,x.notes);
  if(x.event){
   const names=Object.values(x.event.participants);
   if(names.length){const chips=el('div','','attendees');for(const name of names)chips.append(el('span',name));info.append(el('small',ui('Staf terlibat','Staff involved')+' ('+names.length+')'),chips)}
@@ -642,21 +648,55 @@ function linkLeave(x){
 let refreshBook;
 const ui=(ms,en)=>language==='en'?en:ms;
 const involved=(x,id)=>!!x.event && Object.hasOwn(x.event.participants,id);
+const driveUploader='';
+function driveURL(value){
+ try{
+  const u=new URL(value);
+  if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
+  const file=/^\/(?:file\/(?:u\/\d+\/)?d|(?:document|spreadsheets|presentation|forms|drawings)\/(?:u\/\d+\/)?d)\/[A-Za-z0-9_-]{10,}(?:\/|$)/;
+  if((u.hostname==='drive.google.com'||u.hostname==='docs.google.com')&&file.test(u.pathname))return u.href;
+  if(u.hostname==='drive.google.com'&&u.pathname==='/open'&&/^[A-Za-z0-9_-]{10,}$/.test(u.searchParams.get('id')||''))return u.href
+ }catch{}
+ return ''
+}
+function external(label,url){
+ const link=el('a',label,'driveLink');link.href=url;link.target='_blank';link.rel='noopener noreferrer';return link
+}
+function displayNotes(info,notes){
+ const lines=notes.split('\n'),last=lines[lines.length-1];
+ const url=last.startsWith('Drive: ')?driveURL(last.slice(7)):'';
+ if(url)lines.pop();
+ if(lines.join('\n').trim())info.append(el('div',lines.join('\n'),'description'));
+ if(url)info.append(external(ui('Buka dokumen di Drive ↗','Open document in Drive ↗'),url))
+}
+function driveField(){
+ const wrap=el('details','','driveBox'),head=el('summary',ui('Dokumen Google Drive','Google Drive document'));
+ head.append(el('small',tr('Pilihan')));wrap.append(head);
+ const path=driveUploader?driveUploader+'?lang='+language:'https://drive.google.com/drive/my-drive';
+ wrap.append(external(driveUploader?ui('Muat naik ke Drive saya ↗','Upload to my Drive ↗'):ui('Buka Google Drive ↗','Open Google Drive ↗'),path));
+ wrap.append(el('small',driveUploader?ui('Muat naik dengan akaun Google anda, kemudian salin pautan dan tampal di sini.','Upload with your Google account, then copy the link and paste it here.'):ui('Di Drive, pilih + → Muat naik. Salin pautan fail dan tampal di sini.','In Drive, choose + → Upload. Copy the file link and paste it here.')));
+ const label=el('label',ui('Pautan fail','File link')),input=el('input','');input.type='url';input.value='';input.id=label.htmlFor='driveURL';input.placeholder='https://drive.google.com/…';input.autocomplete='off';input.maxLength=1000;
+ const state=el('div','');input.oninput=()=>{state.replaceChildren();if(input.value.trim()){const url=driveURL(input.value.trim());state.append(url?external(ui('Semak fail ↗','Check file ↗'),url):el('small',ui('Semak pautan fail Google Drive.','Check the Google Drive file link.')))}};
+ wrap.append(label,input,state,el('small',ui('Kebenaran Drive tidak berubah. Kongsi fail dengan penerima dalam Drive.','Drive permissions stay unchanged. Share the file with recipients in Drive.')));
+ return {wrap,input}
+}
+
 function activityFields(p,isAdmin,preselect){
  const picked=new Map(),switcher=el('div','','kindSwitch'),single=el('button',ui('Individu','Individual')),group=el('button',ui('Acara','Event'));
  if(isAdmin){switcher.append(single,group);p.append(switcher)}
  const individual=el('div',''),panel=el('div','','picker'),roster=el('div','','roster'),chips=el('div','','attendees');
- p.append(individual,panel);panel.hidden=true;
+ const choose=el('details',''),count=el('small',''),staffHead=el('summary',ui('Staf terlibat','Staff involved'));
+ staffHead.append(count);choose.append(staffHead);panel.append(choose,chips);panel.hidden=true;
  let search;
  if(isAdmin){
-  search=field(panel,ui('Staf terlibat','Staff involved'),'search','');search.id='attendeeSearch';panel.children[0].htmlFor=search.id;
-  search.placeholder=tr('Cari staf');panel.append(chips,roster);search.oninput=draw
+  search=field(choose,tr('Cari staf'),'search','');search.id='attendeeSearch';choose.children[1].htmlFor=search.id;
+  search.placeholder=tr('Cari staf');choose.append(roster);search.oninput=draw
  }
  function members(){
   return [...new Map([...directoryMembers().filter(v=>['staff','admin'].includes(v.role)),...offlineProfiles(),{id:user.uid,name:user.name}].map(v=>[v.id,v])).values()].sort((a,b)=>a.name.localeCompare(b.name))
  }
  function draw(){
-  const list=members();chips.replaceChildren();roster.replaceChildren();
+  const list=members(),pos=roster.scrollTop;count.textContent=picked.size+ui(' dipilih',' selected');chips.replaceChildren();roster.replaceChildren();
   for(const [id,name] of picked){
    const chip=el('button',name+' ×');chip.onclick=()=>{picked.delete(id);draw()};chips.append(chip)
   }
@@ -665,25 +705,30 @@ function activityFields(p,isAdmin,preselect){
    box.onchange=()=>{if(box.checked)picked.set(v.id,v.name);else picked.delete(v.id);draw()};
    label.append(box,el('span',staffLabelName(v)));roster.append(label)
   }
-  if(!roster.children.length)roster.append(el('small',tr('Tiada nama yang sepadan.')))
+  if(!roster.children.length)roster.append(el('small',tr('Tiada nama yang sepadan.')));roster.scrollTop=pos
  }
  const heading=el('label',''),title=el('input',''),note=el('textarea',''),nl=el('label',ui('Butiran (pilihan)','Details (optional)'));
  title.id=heading.htmlFor='activityTitle';title.maxLength=100;title.value='';title.placeholder=ui('Contoh: Mesyuarat penyelarasan','e.g. Coordination meeting');
  note.id=nl.htmlFor='activityNote';note.maxLength=1600;note.value='';note.rows=3;note.placeholder=ui('Lokasi, agenda atau arahan','Location, agenda or instructions');
  const privacy=el('small','');
- const append=()=>p.append(heading,title,nl,note,privacy);
+ const drive=driveField();
+ const append=()=>p.append(heading,title);
+ const finish=()=>p.append(individual,panel,nl,note,privacy,drive.wrap);
+ function combined(){return [note.value.trim(),drive.input.value.trim()?'Drive: '+drive.input.value.trim():''].filter(Boolean).join('\n')}
  function mode(event){
   panel.hidden=!event;individual.hidden=event;single.setAttribute('aria-pressed',String(!event));group.setAttribute('aria-pressed',String(event));
   heading.textContent=event?ui('Tajuk acara *','Event title *'):ui('Tajuk aktiviti (pilihan)','Activity title (optional)');
-  privacy.textContent=event?ui('Semua ahli boleh melihat acara, butiran dan senarai staf.','All members can see the event, details and staff list.'):ui('Tajuk dan butiran hanya untuk staf berkenaan dan pentadbir.','Only the selected staff member and admins can view the title and details.');
+  privacy.textContent=event?ui('Semua ahli boleh melihat acara, butiran, pautan dan senarai staf.','All members can see the event, details, link and staff list.'):ui('Tajuk, pautan dan butiran hanya untuk staf berkenaan dan pentadbir.','Only the selected staff member and admins can view the title, link and details.');
   if(event){if(!picked.size&&preselect){const v=members().find(v=>v.id===preselect);if(v)picked.set(v.id,v.name)}draw()}
  }
  mode(false);
- return {individual,append,title,setup(preview){group.onclick=()=>{mode(true);preview()};single.onclick=()=>{mode(false);preview()};title.oninput=preview},
+ return {individual,append,finish,title,setup(preview){group.onclick=()=>{mode(true);preview()};single.onclick=()=>{mode(false);preview()};title.oninput=preview},
  get event(){return !panel.hidden},
- values(){return {...(title.value.trim()?{subject:title.value.trim()}:{}),...(note.value.trim()?{notes:note.value.trim()}:{})}},
+ values(){return {...(title.value.trim()?{subject:title.value.trim()}:{}),...(combined()?{notes:combined()}:{})}},
  participants(){return Object.fromEntries(picked)},
  validate(){
+  if(drive.input.value.trim()&&!driveURL(drive.input.value.trim())){drive.wrap.open=true;throw Error(ui('Semak pautan fail Google Drive.','Check the Google Drive file link.'))}
+  if(combined().length>1600)throw Error(ui('Pendekkan butiran dan pautan kepada 1,600 aksara.','Shorten the details and link to 1,600 characters.'));
   if(!panel.hidden){
    if(!title.value.trim())throw Error(ui('Masukkan tajuk acara.','Enter an event title.'));
    if(picked.size>100||[...picked].some(([id,name])=>!members().some(v=>v.id===id&&v.name===name)))throw Error(ui('Semak senarai staf (maksimum 100).','Check the staff list (up to 100).'))
@@ -697,7 +742,7 @@ function book(existing=false,preselect=null,initialName=''){
  const activity=activityFields(p,isAdmin,preselect),individual=activity.individual;
  let choices=[{id:actor,name:user.name}];
  refreshBook=null;
- const s=field(individual,tr('Nama staf'),'text',isAdmin?actor:user.name,isAdmin?[]:null);
+ const s=field(individual,tr('Nama staf'),'text',isAdmin?actor:user.name,isAdmin?[]:null);s.id=individual.children[0].htmlFor='bookingPerson';
  if(isAdmin){
   function populate(value){
    choices=[{id:actor,name:user.name},...team.filter(x=>x.role==='staff'&&x.id!==actor).sort((a,b)=>a.name.localeCompare(b.name)),...offlineProfiles()];
@@ -720,7 +765,9 @@ function book(existing=false,preselect=null,initialName=''){
   extra.append(el('small',tr('Nama disimpan bersama tempahan. Staf akan menetapkan PIN sendiri semasa mendaftar.')));
   manual.id='newStaffName';extra.children[0].htmlFor=manual.id;individual.append(extra);manual.maxLength=60;manual.style.textTransform='uppercase';extra.hidden=s.value!=='new'}
  const target=()=>manual&&s.value==='new'?{id:temp,name:manual.value.trim().replace(/\s+/g,' ').toUpperCase()}:isAdmin?choices.find(v=>v.id===s.value):choices[0];
- const t=field(p,tr('Jenis aktiviti'),'','',['',...types]);activity.append();const a=field(p,tr('Tarikh mula'),'date',selected),b=field(p,tr('Tarikh akhir'),'date',selected);
+ const t=field(p,tr('Jenis aktiviti'),'','',['',...types]);activity.append();const dates=el('div','','scheduleDates');
+ function dateInput(label,id){const cell=el('div',''),input=field(cell,tr(label),'date',selected);input.id=cell.children[0].htmlFor=id;dates.append(cell);return input}
+ const a=dateInput('Tarikh mula','dateFrom'),b=dateInput('Tarikh akhir','dateTo');p.append(dates);
  const toggle=el('label','','timeToggle'),timed=el('input','');
  timed.type='checkbox';timed.checked=false;timed.setAttribute('role','switch');
  timed.setAttribute('aria-controls','bookingHours');
@@ -733,7 +780,7 @@ function book(existing=false,preselect=null,initialName=''){
   times.append(group);return input
  }
  const from=clock(tr('Waktu mula'),'startTime',''),to=clock(tr('Waktu tamat'),'endTime','');
- p.append(times,summary);
+ p.append(times,summary);activity.finish();
  function getPeriod(){
   return timed.checked?{label:'Custom hours',from:from.value,to:to.value}:null
  }
@@ -767,8 +814,8 @@ function book(existing=false,preselect=null,initialName=''){
  activity.setup(preview);b.onchange=s.onchange=preview;if(manual)manual.oninput=preview;preview();
  action(p,existing?tr('Simpan tempahan'):tr('Tempah tarikh'),async()=>{
   const x=draft();
-  activity.validate();
   if(!types.includes(x.type))throw Error(tr('Pilih jenis aktiviti.'));
+  activity.validate();
   if(x.uid===temp&&[...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===x.name))throw Error(tr('Nama sudah disenaraikan. Pilih nama staf atau semak status dalam menu Staf.'));
   if(!x.name||x.name.length>(x.event?100:60)||!x.start||!x.end||x.end<x.start)throw Error(tr('Semak nama dan tarikh.'));
   if(session!==cloud||user?.uid!==actor)throw Error(tr('Buka semula borang tempahan.'));
