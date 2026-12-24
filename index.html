@@ -1,17 +1,18 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bila Cuti?</title>
-<meta property="og:title" content="Bila Cuti?">
+<!doctype html><html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CBRNE ZON1</title>
+<meta property="og:title" content="CBRNE ZON1">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://haluelaw-oss.github.io/Bila-cuti/">
 <meta property="og:image" content="https://haluelaw-oss.github.io/Bila-cuti/share.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="512">
 <meta property="og:image:height" content="512">
-<meta property="og:image:alt" content="Bila Cuti? calendar with a blue check mark">
+<meta property="og:image:alt" content="Ikon perisai Z1 untuk CBRNE ZON1">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Bila Cuti?">
+<meta name="twitter:title" content="CBRNE ZON1">
 <meta name="twitter:image" content="https://haluelaw-oss.github.io/Bila-cuti/share.png">
-<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#172554"><link rel="icon" href="./icon.svg">
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#172554"><link rel="icon" href="./icon.svg?v=4">
+<link rel="apple-touch-icon" href="./zon1-192.png"><meta name="apple-mobile-web-app-title" content="CBRNE ZON1">
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--text);--text:var(--ink);--paper:white;--line:#e0e7f0;--muted:#586a83}
 body.dark{color-scheme:dark;--text:#eff6ff;--paper:#182439;--line:#334561;--muted:#afc1dd;--bg:#101928!important}
@@ -105,44 +106,54 @@ body:has(#front:not([hidden])) :is(header,main,nav){display:none}
 .timeRow>div{min-width:0}.timeRow input{padding:6px;width:100%;min-width:0}
 .timeSummary:not(:empty){margin:7px 0;font-weight:650}
 .bookingTime{display:block;font-size:13px;font-weight:700;margin-top:4px}
+header strong{font-size:clamp(16px,5.1vw,22px);white-space:nowrap;letter-spacing:-.6px}.welcome h1{font-size:clamp(20px,5.6vw,26px);letter-spacing:-.6px}.welcome img{border-radius:22%}
+@media(max-width:380px){header .row,main section .bar>.row{gap:4px}header .row button{width:34px;height:36px;padding:4px}nav button{font-size:10px}#month{font-size:15px}#today,#next,#prev{padding:6px;font-size:12px}.welcome img{width:46px;height:46px}}
 </style>
-<div id="front"><div class="welcome"><img src="./icon.svg" width="64" height="64" alt=""><h1>Bila Cuti?</h1><small>Kuala Lumpur · Staff calendar</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>Bila Cuti<i>?</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Themes"></button><button id="theme" aria-label="Dark mode"></button><button id="bell" aria-label="Notifications"><span id="count"></span></button></div></div></header>
-<main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Today</button><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button></div></div><div class="grid" id="calendar"></div></section>
+<div id="front"><div class="welcome"><img src="./icon.svg?v=4" width="64" height="64" alt=""><h1>CBRNE ZON1</h1><small>Kuala Lumpur · Kalendar staf</small><div id="signin"></div><div role="alert" id="frontError"></div></div></div><header><div class="wrap bar"><div><strong>CBRNE <i>ZON1</i></strong><small id="mode"></small></div><div class="row"><button id="palette" aria-label="Tema"></button><button id="theme" aria-label="Mod gelap"></button><button id="bell" aria-label="Notifikasi"><span id="count"></span></button></div></div></header>
+<main><button id="notice"></button><div class="layout"><section><div class="bar"><div><small>Kuala Lumpur</small><h2 id="month"></h2></div><div class="row"><button id="today">Hari ini</button><button id="prev" aria-label="Bulan sebelumnya">‹</button><button id="next" aria-label="Bulan seterusnya">›</button></div></div><div class="grid" id="calendar"></div></section>
 <section id="details" aria-labelledby="dayTitle" aria-live="polite"></section>
-<small id="note"></small></div></main><nav><button id="home"><span></span>Calendar</button><button id="mine"><span></span>My Cuti</button><button id="book"><span></span>Book</button><button id="staff"><span></span><b id="staffLabel">Staff</b><i id="waiting"></i></button><button id="more"><span></span>More</button></nav>
-<dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Close">✕</button></div><div id="body"></div><div role="alert" id="error"></div></dialog><div id="toast" role="status"></div>
+<small id="note"></small></div></main><nav><button id="home"><span></span>Kalendar</button><button id="mine"><span></span>Cuti Saya</button><button id="book"><span></span>Tempah</button><button id="staff"><span></span><b id="staffLabel">Staf</b><i id="waiting"></i></button><button id="more"><span></span>Lagi</button></nav>
+<dialog id="modal" aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" aria-label="Tutup">✕</button></div><div id="body"></div><div role="alert" id="error"></div></dialog><div id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id),modal=$('modal');
 function key(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function el(tag,txt,cls){let e=document.createElement(tag);e.textContent=txt;if(cls)e.className=cls;return e}
 function open(title){$('error').textContent='';$('title').textContent=title;$('body').replaceChildren();modal.showModal();return $('body')}
-const palettes=[["Ocean Blue","#172554","#2456A6","#27B8C5","#A6E5E8","#F5F8FC"],["Sunset","#9B302A","#EF5350","#19B6BF","#FFD166","#FFF8EF"],["Lavender","#30205D","#6941A5","#80DEDF","#DBB5F5","#F9F5FF"],["Rose","#252D60","#A63776","#F43F83","#F8BBD0","#FFF5FA"],["Forest","#174B40","#319477","#65B66B","#CEDC83","#F5FAEF"],["Midnight Gold","#191D49","#303C80","#FFBA08","#358EE7","#F5F6FC"],["Peach & Sage","#23536C","#67948B","#F5B7AD","#B9D5CC","#FFF7EF"]];function applyPalette(n){const p=palettes[n]||palettes[0];['ink','main','accent','soft','bg'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,p[i+1]));localStorage.setItem('bc-palette',n);document.querySelector('meta[name=theme-color]').content=p[1]}applyPalette(Number(localStorage.getItem('bc-palette')||0));$('palette').onclick=()=>{let p=open('Colour theme');palettes.forEach((v,i)=>{let b=el('button',v[0],'themechoice'),sw=el('span','','swatches');v.slice(1).forEach(c=>{let a=el('i','');a.style.background=c;sw.append(a)});b.append(sw);b.onclick=()=>{applyPalette(i);modal.close()};p.append(b)})};[["home","#E0EDFF","#2456A6","<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2\"/>"],["mine","#E9E2FF","#7953BD","<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"3\"/><path d=\"M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4\"/>"],["book","var(--main)","#fff","<path d=\"M12 5v14M5 12h14\"/>"],["staff","#DDF5EC","#238B75","<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5\"/>"],["more","#FFF0D7","#B77A25","<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/>"]].forEach(([id,bg,fg,shape])=>{let a=$(id).querySelector('span');a.style.background=bg;a.style.color=fg;a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>'});if(localStorage.getItem('bc-dark')==='1')document.body.classList.add('dark');$('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('bc-dark',document.body.classList.contains('dark')?'1':'0')};let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+const palettes=[["Biru Laut","#172554","#2456A6","#27B8C5","#A6E5E8","#F5F8FC"],["Senja","#9B302A","#EF5350","#19B6BF","#FFD166","#FFF8EF"],["Ungu Lavender","#30205D","#6941A5","#80DEDF","#DBB5F5","#F9F5FF"],["Mawar","#252D60","#A63776","#F43F83","#F8BBD0","#FFF5FA"],["Hijau Hutan","#174B40","#319477","#65B66B","#CEDC83","#F5FAEF"],["Emas Malam","#191D49","#303C80","#FFBA08","#358EE7","#F5F6FC"],["Pic & Hijau Lembut","#23536C","#67948B","#F5B7AD","#B9D5CC","#FFF7EF"]];function applyPalette(n){const p=palettes[n]||palettes[0];['ink','main','accent','soft','bg'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,p[i+1]));localStorage.setItem('bc-palette',n);document.querySelector('meta[name=theme-color]').content=p[1]}applyPalette(Number(localStorage.getItem('bc-palette')||0));$('palette').onclick=()=>{let p=open('Tema warna');palettes.forEach((v,i)=>{let b=el('button',v[0],'themechoice'),sw=el('span','','swatches');v.slice(1).forEach(c=>{let a=el('i','');a.style.background=c;sw.append(a)});b.append(sw);b.onclick=()=>{applyPalette(i);modal.close()};p.append(b)})};[["home","#E0EDFF","#2456A6","<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 10h18m-13 4h2m4 0h2m-8 3h2\"/>"],["mine","#E9E2FF","#7953BD","<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"3\"/><path d=\"M9 4V2h6v2M9 10h6m-6 4h6m-6 4h4\"/>"],["book","var(--main)","#fff","<path d=\"M12 5v14M5 12h14\"/>"],["staff","#DDF5EC","#238B75","<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5\"/>"],["more","#FFF0D7","#B77A25","<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/><circle cx=\"12\" cy=\"12\" r=\"7\"/>"]].forEach(([id,bg,fg,shape])=>{let a=$(id).querySelector('span');a.style.background=bg;a.style.color=fg;a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shape+'</svg>'});if(localStorage.getItem('bc-dark')==='1')document.body.classList.add('dark');$('theme').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('bc-dark',document.body.classList.contains('dark')?'1':'0')};let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 const svg=shape=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">'+shape+'</svg>';
 $('bell').insertAdjacentHTML('afterbegin',svg('<path d="M3 17h18l-2-4V9A7 7 0 0 0 5 9v4Zm7 3q2 3 4 0" fill="#ffc552" stroke="#ffe6ac"/>'));
 $('theme').innerHTML=svg('<path d="M21 14A10 10 0 0 1 10 3a9 9 0 1 0 11 11Z" fill="#ffe08a"/>');
 $('palette').innerHTML=svg('<path d="M12 2a10 10 0 1 0 0 20q3 0 2-3t3-4C25 16 23 2 12 2Z"/><circle cx="7" cy="10" r="1" stroke="#50e2dd"/><circle cx="12" cy="7" r="1" stroke="#ffcc53"/><circle cx="17" cy="10" r="1" stroke="#ff90b4"/>');
+const jenisCuti={'Annual Leave':'Cuti Tahunan','Emergency Leave':'Cuti Kecemasan',MC:'Cuti Sakit (MC)',Meeting:'Mesyuarat',Other:'Lain-lain'};
+const jenis=v=>jenisCuti[v]||v;
+const statusBM={Approved:'Diluluskan',Pending:'Menunggu',Rejected:'Ditolak'};
 const types=['Annual Leave','Emergency Leave','Cuti Gantian','Cuti Tidak Berekod','MC','Kelepasan','Pergerakan','Meeting','Operasi','Other'],icons={Pending:'◷',Approved:'✓',Rejected:'×'};
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Kuala_Lumpur'}), fmt=s=>s.split('-').reverse().join('/');
 let selected=today(), people=[], bookings=[], admin=false, user=null, cloud=null, timer, busy=false;
 
 function toast(msg){clearTimeout(timer);$('toast').textContent=msg;timer=setTimeout(()=>$('toast').textContent='',4000)}
+function mesej(e){
+ if(e.code==='permission-denied')return 'Akses ditolak. Semak kebenaran akaun anda.';
+ if(e.code||e instanceof TypeError||e instanceof SyntaxError||e.name!=='Error')return 'Tindakan gagal. Semak sambungan dan cuba lagi.';
+ return e.message
+}
 function action(p,label,fn,cls='primary wide'){
  const b=el('button',label,cls);p.append(b);
  b.onclick=async()=>{if(busy)return;busy=true;b.disabled=true;
- try{await fn()}catch(e){if(!$('front').hidden&&!modal.open)$('frontError').textContent=e.message;else $('error').textContent=e.message}
+ try{await fn()}catch(e){if(!$('front').hidden&&!modal.open)$('frontError').textContent=mesej(e);else $('error').textContent=mesej(e)}
  finally{busy=false;b.disabled=false}}
  return b
 }
 function field(p,label,type,value,options){
  const l=el('label',label),i=el(options?'select':'input','');l.htmlFor=i.id='i'+p.children.length;
- if(options)options.forEach(v=>i.add(new Option(v,v)));else i.type=type;
+ if(options)options.forEach(v=>i.add(new Option(jenis(v),v)));else i.type=type;
  i.value=value;p.append(l,i);return i
 }
 function confirmBox(title,msg,label,fn){
- let p=open(title);p.append(el('p',msg));action(p,label,fn);action(p,'Go back',()=>modal.close(),'wide')
+ let p=open(title);p.append(el('p',msg));action(p,label,fn);action(p,'Kembali',()=>modal.close(),'wide')
 }
 
-function badge(s){return el('span',icons[s]+' '+s,'chip '+s)}
+function badge(s){return el('span',icons[s]+' '+statusBM[s],'chip '+s)}
 function sample(){return people.includes(sessionStorage.bcPerson)?sessionStorage.bcPerson:people[0]}
 function own(x){return cloud?x.uid===user.uid:admin||x.name===sample()}
 function seenKey(x){return 'bc-read-'+(cloud?user.uid:'demo-'+sample())+'-'+x.id+'-'+x.status}
@@ -152,7 +163,7 @@ function unread(){
 }
 function timeText(x){
  const t=x.period;
- if(!t)return 'Full day';
+ if(!t)return 'Sehari penuh';
  return t.from+'–'+t.to
 }
 function validHours(t){
@@ -167,11 +178,11 @@ function conflict(x,list){
  return list.find(v=>v.uid===x.uid&&v.status!=='Rejected'&&overlaps(x,v)&&v.period&&
   (!x.period||v.period.from>x.period.from||v.period.to<x.period.to))
 }
-function conflictText(v){return 'Overlaps '+range(v)+'. Choose a separate time or adjust the dates.'}
-function range(x){return fmt(x.start)+(x.start===x.end?'':' – '+fmt(x.end))+(x.period?' · '+timeText(x)+(x.start===x.end?'':' daily'):'')}
+function conflictText(v){return 'Bertindih dengan tempahan pada '+range(v)+'. Pilih waktu atau tarikh lain.'}
+function range(x){return fmt(x.start)+(x.start===x.end?'':' – '+fmt(x.end))+(x.period?' · '+timeText(x)+(x.start===x.end?'':' setiap hari'):'')}
 function alerts(){
- const items=unread(),p=open('Leave notifications');
- if(!items.length)p.append(el('p','No new bookings. See My Cuti for your history.'));
+ const items=unread(),p=open('Notifikasi cuti');
+ if(!items.length)p.append(el('p','Tiada tempahan baharu. Lihat rekod di Cuti Saya.'));
  items.forEach(x=>card(p,x,true));
  items.forEach(x=>localStorage[seenKey(x)]='1');render()
 }
@@ -186,18 +197,18 @@ function card(p,x,review=false){
  const type=visibleType(x),daily=p===$('details'),multi=x.start!==x.end;
  const line=el('div','','personLine');
  line.append(el('b',x.name));
- if(type)line.append(el('span',type,'typeLabel lt'+leaveCodes[type]));
+ if(type)line.append(el('span',jenis(type),'typeLabel lt'+leaveCodes[type]));
  info.append(line);
  if(!daily||multi)info.append(el('small',fmt(x.start)+(multi?' – '+fmt(x.end):'')));
- info.append(el('span',timeText(x)+(x.period&&multi?' daily':''),'bookingTime'));
- if(x.existing&&(!daily||x.uid.startsWith('pre_')))info.append(el('small',x.uid.startsWith('pre_')?'Not linked to an account':'Existing leave'));
- if(x.bookedBy&&(!daily||x.bookedBy!==x.uid))info.append(el('small','Booked by '+(team.find(v=>v.id===x.bookedBy)?.name||'admin')));
+ info.append(el('span',timeText(x)+(x.period&&multi?' setiap hari':''),'bookingTime'));
+ if(x.existing&&(!daily||x.uid.startsWith('pre_')))info.append(el('small',x.uid.startsWith('pre_')?'Belum dipautkan ke akaun':'Cuti sedia ada'));
+ if(x.bookedBy&&(!daily||x.bookedBy!==x.uid))info.append(el('small','Ditempah oleh '+(team.find(v=>v.id===x.bookedBy)?.name||'pentadbir')));
  if(!daily)row.append(el('span',x.name.slice(0,2),'avatar'));
  row.append(info);if(x.status!=='Approved')row.append(badge(x.status));box.append(row);p.append(box);
- if(admin&&x.uid.startsWith('pre_'))action(box,'Link to registered staff',()=>linkLeave(x),'wide');
+ if(admin&&x.uid.startsWith('pre_'))action(box,'Pautkan kepada staf berdaftar',()=>linkLeave(x),'wide');
  if(!review&&(admin||own(x))&&x.status!=='Rejected'){
 
-  action(p===$('details')?row:box,p===$('details')?'Cancel':'Cancel booking',()=>confirmBox('Cancel booking?',x.name+' · '+range(x),'Confirm cancellation',async()=>{await change(x);modal.close()}),'danger wide dayCancel')
+  action(p===$('details')?row:box,p===$('details')?'Batal':'Batalkan tempahan',()=>confirmBox('Batalkan tempahan?',x.name+' · '+range(x),'Ya, batalkan',async()=>{await change(x);modal.close()}),'danger wide dayCancel')
  }
 }
 function inbox(){alerts()}
@@ -205,20 +216,20 @@ function inbox(){alerts()}
 let connection='';
 // Kuala Lumpur 2026–27. Check gazetted changes before adding later years.
 const klDates={
- '2026-02-01':'Thaipusam & Federal Territory Day','2026-02-02':'Thaipusam (replacement)','2026-02-03':'Federal Territory Day (replacement)',
- '2026-02-17':'Chinese New Year','2026-02-18':'Chinese New Year (day 2)','2026-03-07':'Nuzul Al-Quran',
- '2026-03-20':'Hari Raya Aidilfitri (additional holiday)','2026-03-21':'Hari Raya Aidilfitri','2026-03-22':'Hari Raya Aidilfitri (day 2)','2026-03-23':'Hari Raya Aidilfitri (replacement)',
- '2026-05-27':'Hari Raya Haji','2026-05-31':'Wesak Day','2026-06-01':"Agong’s Birthday",'2026-06-02':'Wesak Day (replacement)','2026-06-17':'Awal Muharram','2026-08-25':'Maulidur Rasul','2026-11-08':'Deepavali','2026-11-09':'Deepavali (replacement)',
- '2027-01-22':'Thaipusam','2027-02-06':'Chinese New Year','2027-02-07':'Chinese New Year (day 2)','2027-02-08':'Chinese New Year (replacement)','2027-02-24':'Nuzul Al-Quran',
- '2027-03-10':'Hari Raya Aidilfitri','2027-03-11':'Hari Raya Aidilfitri (day 2)','2027-05-17':'Hari Raya Haji','2027-05-20':'Wesak Day',
- '2027-06-06':'Awal Muharram','2027-06-07':"Agong’s Birthday",'2027-06-08':'Possible Awal Muharram replacement (unconfirmed)',
- '2027-08-15':'Maulidur Rasul','2027-08-16':'Maulidur Rasul (replacement)','2027-10-28':'Deepavali'
+ '2026-02-01':'Thaipusam dan Hari Wilayah Persekutuan','2026-02-02':'Thaipusam (cuti ganti)','2026-02-03':'Hari Wilayah Persekutuan (cuti ganti)',
+ '2026-02-17':'Tahun Baharu Cina','2026-02-18':'Tahun Baharu Cina (hari kedua)','2026-03-07':'Nuzul Al-Quran',
+ '2026-03-20':'Hari Raya Aidilfitri (cuti tambahan)','2026-03-21':'Hari Raya Aidilfitri','2026-03-22':'Hari Raya Aidilfitri (hari kedua)','2026-03-23':'Hari Raya Aidilfitri (cuti ganti)',
+ '2026-05-27':'Hari Raya Haji','2026-05-31':'Hari Wesak','2026-06-01':"Hari Keputeraan Yang di-Pertuan Agong",'2026-06-02':'Hari Wesak (cuti ganti)','2026-06-17':'Awal Muharram','2026-08-25':'Maulidur Rasul','2026-11-08':'Deepavali','2026-11-09':'Deepavali (cuti ganti)',
+ '2027-01-22':'Thaipusam','2027-02-06':'Tahun Baharu Cina','2027-02-07':'Tahun Baharu Cina (hari kedua)','2027-02-08':'Tahun Baharu Cina (cuti ganti)','2027-02-24':'Nuzul Al-Quran',
+ '2027-03-10':'Hari Raya Aidilfitri','2027-03-11':'Hari Raya Aidilfitri (hari kedua)','2027-05-17':'Hari Raya Haji','2027-05-20':'Hari Wesak',
+ '2027-06-06':'Awal Muharram','2027-06-07':"Hari Keputeraan Yang di-Pertuan Agong",'2027-06-08':'Cuti ganti Awal Muharam (belum disahkan)',
+ '2027-08-15':'Maulidur Rasul','2027-08-16':'Maulidur Rasul (cuti ganti)','2027-10-28':'Deepavali'
 };
 function klHoliday(k){
- return klDates[k]||({'01-01':"New Year’s Day",'02-01':'Federal Territory Day','05-01':'Labour Day','08-31':'National Day','09-16':'Malaysia Day','12-25':'Christmas Day'})[k.slice(5)]
+ return klDates[k]||({'01-01':"Tahun Baharu",'02-01':'Hari Wilayah Persekutuan','05-01':'Hari Pekerja','08-31':'Hari Kebangsaan','09-16':'Hari Malaysia','12-25':'Hari Krismas'})[k.slice(5)]
 }
 function shortHoliday(name){
- return ({"New Year’s Day":'New Yr','Christmas Day':'Xmas','Federal Territory Day':'FT Day','Chinese New Year':'CNY','Hari Raya Aidilfitri':'Raya','National Day':'Merdeka','Malaysia Day':'MY Day','Possible Awal Muharram replacement (unconfirmed)':'TBC'})[name]||name
+ return ({"Tahun Baharu":'Thn Baru','Hari Krismas':'Krismas','Hari Wilayah Persekutuan':'Wilayah','Tahun Baharu Cina':'Thn Cina','Hari Raya Aidilfitri':'Raya','Hari Kebangsaan':'Merdeka','Hari Malaysia':'Hari MY','Cuti ganti Awal Muharam (belum disahkan)':'Tentatif'})[name]||name
 }
 function calendarBookings(k){
  return bookings.filter(x=>['Pending','Approved'].includes(x.status)&&x.start<=k&&x.end>=k).sort((a,b)=>(a.period?.from||'').localeCompare(b.period?.from||''))
@@ -226,16 +237,16 @@ function calendarBookings(k){
 function render(){
  staffLabel();refreshDirectory?.();refreshBook?.();
  let d=new Date(selected+'T12:00'),m=d.getMonth(),y=d.getFullYear(),g=$('calendar');
- $('mode').textContent=(admin?'Admin':'Staff')+(cloud?connection:' · Offline');
+ $('mode').textContent=(admin?'Pentadbir':'Staf')+(cloud?connection:' · Luar talian');
  $('note').textContent='';$('note').hidden=true;
- $('month').textContent=d.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+ $('month').textContent=d.toLocaleDateString('ms-MY',{month:'long',year:'numeric'});
  const news=unread();
  $('count').textContent=news.length||'';
- $('bell').ariaLabel=news.length+' new leave notifications';
- $('notice').textContent=news.length?(news.length===1?(admin?news[0].name+' · ': (news[0].status==='Approved'?'Leave booked':'Leave '+news[0].status.toLowerCase())+' · ')+range(news[0]):news.length+' new leave notifications')+' ›':'';
+ $('bell').ariaLabel=news.length+' notifikasi cuti baharu';
+ $('notice').textContent=news.length?(news.length===1?(admin?news[0].name+' · ': (news[0].status==='Approved'?'Cuti ditempah':'Cuti '+statusBM[news[0].status].toLowerCase())+' · ')+range(news[0]):news.length+' notifikasi cuti baharu')+' ›':'';
  $('notice').className=news.length===1?news[0].status:'';
 
- g.replaceChildren();'Mon Tue Wed Thu Fri Sat Sun'.split(' ').forEach(w=>g.append(el('div',w,'weekday')));
+ g.replaceChildren();'Isn Sel Rab Kha Jum Sab Ahd'.split(' ').forEach(w=>g.append(el('div',w,'weekday')));
  const off=(new Date(y,m,1).getDay()+6)%7;
  for(let j=0;j<off;j++)g.append(el('div',''));
 
@@ -267,27 +278,27 @@ function dayView(k){
  const p=$('details'),list=calendarBookings(k),holiday=klHoliday(k);
  const head=el('div','','bar'),date=el('div',''),title=el('h2',fmt(k));
  title.id='dayTitle';
- const weekday=new Date(k+'T12:00').toLocaleDateString('en-GB',{weekday:'long'});
- date.append(el('small',(k===today()?'Today · ':'')+weekday),title);
+ const weekday=new Date(k+'T12:00').toLocaleDateString('ms-MY',{weekday:'long'});
+ date.append(el('small',(k===today()?'Hari ini · ':'')+weekday),title);
  head.append(date);
- action(head,'＋ Book this date',()=>book(),'primary dayBooking');
+ action(head,'＋ Tempah tarikh ini',()=>book(),'primary dayBooking');
  p.replaceChildren(head);
  if(holiday)p.append(el('div',holiday,'holiday holidayInfo'));
- if(!list.length)p.append(el('p','No bookings on this date.'));
+ if(!list.length)p.append(el('p','Tiada tempahan pada tarikh ini.'));
  list.forEach(x=>card(p,x))
 }
 function update(list){
  const previous=new Map(bookings.map(x=>[x.id,x.status]));bookings=list;render();
  const item=unread().find(x=>!previous.has(x.id)||previous.get(x.id)==='Pending');
- if(item)toast((admin?item.name+' booked leave':item.status==='Approved'?'Leave booked':'Leave '+item.status.toLowerCase())+' · '+range(item))
+ if(item)toast((admin?item.name+' telah menempah cuti':item.status==='Approved'?'Cuti ditempah':'Cuti '+statusBM[item.status].toLowerCase())+' · '+range(item))
 
 }
 window.addEventListener('storage',e=>{if(e.key?.startsWith('bc-read-')&&cloud)render()});
 async function change(x){
- if(!admin&&!own(x))throw Error('Admin access required');
- if(!cloud)throw Error('Sign in again.');
+ if(!admin&&!own(x))throw Error('Akses pentadbir diperlukan');
+ if(!cloud)throw Error('Log masuk semula.');
  await cloud.change(x);
- toast('Booking cancelled')
+ toast('Tempahan dibatalkan')
 }
 function shiftDate(k,delta){
  const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10)
@@ -317,18 +328,18 @@ function offlineProfiles(){
 }
 function linkLeave(x){
  if(!admin||!x.uid.startsWith('pre_'))return;
- const p=open('Link existing leave');
- p.append(el('p',x.name+' · '+range(x)+' · '+(x.type||'Leave')));
+ const p=open('Pautkan cuti sedia ada');
+ p.append(el('p',x.name+' · '+range(x)+' · '+(jenis(x.type)||'Cuti')));
  const options=team.filter(v=>v.role==='staff');
- const pick=field(p,'Registered staff member','', '',[]);
- pick.add(new Option('Select account',''));
+ const pick=field(p,'Staf berdaftar','', '',[]);
+ pick.add(new Option('Pilih akaun',''));
  for(const v of options)pick.add(new Option(staffLabelName(v),v.id));
- p.append(el('p','Verify the person before linking. The selected account will see this booking and its leave type.'));
- action(p,'Review link',()=>{
+ p.append(el('p','Pastikan nama staf betul. Pemilik akaun akan dapat melihat tempahan dan jenis cuti ini.'));
+ action(p,'Semak pautan',()=>{
   const person=options.find(v=>v.id===pick.value);
-  if(!person)throw Error('Select a registered staff member.');
-  confirmBox('Confirm link',x.name+' · '+range(x)+' → '+staffLabelName(person),'Link booking',async()=>{
-   await cloud.link(x,person);modal.close();toast('Leave linked to '+person.name)
+  if(!person)throw Error('Pilih staf berdaftar.');
+  confirmBox('Sahkan pautan',x.name+' · '+range(x)+' → '+staffLabelName(person),'Pautkan tempahan',async()=>{
+   await cloud.link(x,person);modal.close();toast('Cuti dipautkan kepada '+person.name)
   })
  })
 }
@@ -336,16 +347,16 @@ let refreshBook;
 function book(existing=false,preselect=null,initialName=''){
  existing=existing===true&&admin;
  if(!cloud)return;
- const p=open(existing?'Record existing leave':'Book leave'),session=cloud,actor=user.uid,isAdmin=admin;
+ const p=open(existing?'Rekod cuti sedia ada':'Tempah cuti'),session=cloud,actor=user.uid,isAdmin=admin;
  let choices=[{id:actor,name:user.name}];
  refreshBook=null;
- const s=field(p,'Staff name','text',isAdmin?actor:user.name,isAdmin?[]:null);
+ const s=field(p,'Nama staf','text',isAdmin?actor:user.name,isAdmin?[]:null);
  if(isAdmin){
   function populate(value){
    choices=[{id:actor,name:user.name},...team.filter(x=>x.role==='staff'&&x.id!==actor).sort((a,b)=>a.name.localeCompare(b.name)),...offlineProfiles()];
    s.replaceChildren();
-   choices.forEach(x=>s.add(new Option(staffLabelName(x)+(x.id===actor?' (Me)':x.role==='unregistered'?' · Not registered':''),x.id)));
-   s.add(new Option('＋ Add unregistered staff','new'));
+   choices.forEach(x=>s.add(new Option(staffLabelName(x)+(x.id===actor?' (Saya)':x.role==='unregistered'?' · Belum berdaftar':''),x.id)));
+   s.add(new Option('＋ Tambah staf belum berdaftar','new'));
    s.value=value
   }
   populate(preselect||actor);
@@ -354,19 +365,19 @@ function book(existing=false,preselect=null,initialName=''){
    populate(s.value);preview()
   }
  }else s.readOnly=true;
- const extra=el('div',''),manual=isAdmin?field(extra,'Unregistered staff name','text',initialName):null;
+ const extra=el('div',''),manual=isAdmin?field(extra,'Nama staf belum berdaftar','text',initialName):null;
  const temp='pre_'+crypto.randomUUID();
  let addName;
  if(manual){
-  addName=action(p,'＋ Add unregistered staff',()=>{s.value='new';preview();manual.focus()},'wide');
-  extra.append(el('small','This saves a name with the booking. Staff set their own PIN when they register.'));
+  addName=action(p,'＋ Tambah staf belum berdaftar',()=>{s.value='new';preview();manual.focus()},'wide');
+  extra.append(el('small','Nama disimpan bersama tempahan. Staf akan menetapkan PIN sendiri semasa mendaftar.'));
   manual.id='newStaffName';extra.children[0].htmlFor=manual.id;p.append(extra);manual.maxLength=60;manual.style.textTransform='uppercase';extra.hidden=s.value!=='new'}
  const target=()=>manual&&s.value==='new'?{id:temp,name:manual.value.trim().replace(/\s+/g,' ').toUpperCase()}:isAdmin?choices.find(v=>v.id===s.value):choices[0];
- const t=field(p,'Leave type','','Annual Leave',types),a=field(p,'From','date',selected),b=field(p,'Until','date',selected);
+ const t=field(p,'Jenis cuti','','Annual Leave',types),a=field(p,'Tarikh mula','date',selected),b=field(p,'Tarikh akhir','date',selected);
  const toggle=el('label','','timeToggle'),timed=el('input','');
  timed.type='checkbox';timed.checked=false;timed.setAttribute('role','switch');
  timed.setAttribute('aria-controls','bookingHours');
- toggle.append(timed,el('span','Add time'),el('small','Optional'));p.append(toggle);
+ toggle.append(timed,el('span','Tambah waktu'),el('small','Pilihan'));p.append(toggle);
  const times=el('div','','timeRow'),summary=el('small','','timeSummary');
  times.id='bookingHours';
  function clock(label,id,value){
@@ -374,7 +385,7 @@ function book(existing=false,preselect=null,initialName=''){
   input.id=id;group.children[0].htmlFor=id;input.step=60;
   times.append(group);return input
  }
- const from=clock('Start time','startTime',''),to=clock('End time','endTime','');
+ const from=clock('Waktu mula','startTime',''),to=clock('Waktu tamat','endTime','');
  p.append(times,summary);
  function getPeriod(){
   return timed.checked?{label:'Custom hours',from:from.value,to:to.value}:null
@@ -382,7 +393,7 @@ function book(existing=false,preselect=null,initialName=''){
  timed.onchange=from.oninput=to.oninput=preview;
  const hint=el('p','');p.append(hint);
  
- if(existing)p.append(el('p','Enter leave arranged before Bila Cuti, including past or upcoming dates. Existing bookings are kept.'));
+ if(existing)p.append(el('p','Masukkan cuti yang telah diatur sebelum menggunakan CBRNE ZON1, termasuk tarikh lalu atau akan datang. Tempahan sedia ada dikekalkan.'));
  function draft(){
   const person=target();
   const imported=existing||person?.id?.startsWith('pre_');
@@ -393,65 +404,65 @@ function book(existing=false,preselect=null,initialName=''){
   extra.hidden=s.value!=='new';if(manual)addName.hidden=!extra.hidden;
   const x=draft();
   times.hidden=!timed.checked;
-  summary.textContent=x.period&&validHours(x.period)?timeText(x)+(x.start!==x.end?' each day':''):''; 
-  if(x.period&&(!x.period.from||!x.period.to)){hint.textContent='Select start and end times.';return}
-  if(!validHours(x.period)){hint.textContent='Choose an end time after the start time on the same day.';return}
-  if(!x.name){hint.textContent=s.value==='new'?'Enter the staff name.':'Select a staff member.';return}
-  if(!x.start||!x.end||x.start>x.end){hint.textContent='Check your dates.';return}
+  summary.textContent=x.period&&validHours(x.period)?timeText(x)+(x.start!==x.end?' setiap hari':''):''; 
+  if(x.period&&(!x.period.from||!x.period.to)){hint.textContent='Pilih waktu mula dan tamat.';return}
+  if(!validHours(x.period)){hint.textContent='Waktu tamat mesti selepas waktu mula pada hari yang sama.';return}
+  if(!x.name){hint.textContent=s.value==='new'?'Masukkan nama staf.':'Pilih staf.';return}
+  if(!x.start||!x.end||x.start>x.end){hint.textContent='Semak tarikh.';return}
   const overlap=conflict(x,bookings);
   if(overlap){hint.textContent=conflictText(overlap);return}
   const parts=gaps(x,bookings,x.uid);
-  hint.textContent=!parts.length?'Already covered by existing leave.':'Booking for '+x.name+' · '+parts.map(range).join(', ')
+  hint.textContent=!parts.length?'Tarikh ini sudah ditempah.':'Tempahan untuk '+x.name+' · '+parts.map(range).join(', ')
  }
  a.onchange=()=>{b.min=a.value;if(b.value<a.value)b.value=a.value;preview()};
  b.onchange=s.onchange=preview;if(manual)manual.oninput=preview;preview();
- action(p,existing?'Save existing leave':'Book leave',async()=>{
+ action(p,existing?'Simpan cuti sedia ada':'Tempah cuti',async()=>{
   const x=draft();
-  if(x.uid===temp&&[...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===x.name))throw Error('This name is already listed. Select the staff member or check their status in Staff.');
-  if(!x.name||x.name.length>60||!x.start||!x.end||x.end<x.start)throw Error('Check the name and dates.');
-  if(session!==cloud||user?.uid!==actor)throw Error('Reopen the booking form.');
-  if(x.period&&(!x.period.from||!x.period.to))throw Error('Select start and end times.');
-  if(!validHours(x.period))throw Error('Choose an end time after the start time on the same day.');
+  if(x.uid===temp&&[...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===x.name))throw Error('Nama sudah disenaraikan. Pilih nama staf atau semak status dalam menu Staf.');
+  if(!x.name||x.name.length>60||!x.start||!x.end||x.end<x.start)throw Error('Semak nama dan tarikh.');
+  if(session!==cloud||user?.uid!==actor)throw Error('Buka semula borang tempahan.');
+  if(x.period&&(!x.period.from||!x.period.to))throw Error('Pilih waktu mula dan tamat.');
+  if(!validHours(x.period))throw Error('Waktu tamat mesti selepas waktu mula pada hari yang sama.');
   const list=await session.current(x.uid);
   const overlap=conflict(x,list);
   if(overlap)throw Error(conflictText(overlap));
   const parts=gaps(x,list,x.uid);
-  if(!parts.length)throw Error('This time is already booked on all selected dates. No duplicate was added.');
+  if(!parts.length)throw Error('Waktu ini sudah ditempah pada semua tarikh yang dipilih. Tiada tempahan baharu dibuat.');
   const rows=parts.map(v=>({...x,...v,id:crypto.randomUUID()}));
-  if(session!==cloud||!modal.open||!p.contains(s)||JSON.stringify(draft())!==JSON.stringify(x))throw Error('Please review your selection.');
+  if(session!==cloud||!modal.open||!p.contains(s)||JSON.stringify(draft())!==JSON.stringify(x))throw Error('Semak semula pilihan anda.');
   try{await session.add(rows)}catch(e){
-   if(e.code==='permission-denied'&&x.period)throw Error('Timed booking blocked. Ask an admin to check the Firestore rules for booking hours.');
-   if(e.code==='permission-denied')throw Error('Booking blocked. Check that the latest Firestore rules are published and the staff account is active.');
+   if(e.code==='permission-denied'&&x.period)throw Error('Tempahan mengikut waktu disekat. Minta pentadbir menyemak peraturan waktu tempahan dalam Firestore.');
+   if(e.code==='permission-denied')throw Error('Tempahan disekat. Pastikan peraturan Firestore terkini telah diterbitkan dan akaun staf masih aktif.');
    throw e
   }
-  selected=rows[0].start;render();modal.close();toast(('Booked for '+x.name+' · ')+rows.map(range).join(', '))
+  selected=rows[0].start;render();modal.close();toast(('Cuti ditempah untuk '+x.name+' · ')+rows.map(range).join(', '))
  })
 }
 function deleteStaff(x){
  if(!cloud||!admin||x.id===user.uid||!['staff','pending','removing','deleted'].includes(x.role))return;
- const label=x.role==='deleted'?'Retry deletion':'Delete staff',p=open(label);p.append(el('h3',staffLabelName(x)));
+ const label=x.role==='deleted'?'Cuba padam semula':'Padam staf',p=open(label);p.append(el('h3',staffLabelName(x)));
  const total=bookings.filter(v=>v.uid===x.id&&v.end>=today()&&v.status!=='Rejected').length;
- p.append(el('p',x.role==='deleted'?'Team access is already removed. Verify that the old login has been deleted. Historical leave and any new account are unaffected.':'This removes the staff member from Bila Cuti, blocks access and cancels leave from today onwards ('+total+' affected requests). Earlier dates stay in history. The login will be permanently deleted so the name can register again.'));
- const confirm=field(p,'Type DELETE to confirm','text','');
- const password=pinField(p,'Your 6-digit PIN');
+ p.append(el('p',x.role==='deleted'?'Akses pasukan telah ditamatkan. Pastikan akaun lama telah dipadam. Rekod cuti lalu dan akaun baharu kekal.':'Staf ini akan dikeluarkan daripada CBRNE ZON1. Akses akan disekat dan cuti mulai hari ini akan dibatalkan ('+total+' tempahan terjejas). Rekod lalu dikekalkan. Akaun akan dipadam secara kekal supaya nama ini boleh didaftarkan semula.'));
+ const confirm=field(p,'Taip PADAM untuk mengesahkan','text','');
+ const password=pinField(p,'PIN 6 digit anda');
  action(p,label,async()=>{
-  if(!cloud||!admin||auth.currentUser?.uid!==user.uid)throw Error('Sign in again.');
-  if(confirm.value!=='DELETE')throw Error('Type DELETE to confirm.');
-  if(!validPin(password.value))throw Error('Enter your own 6-digit PIN.');
+  if(!cloud||!admin||auth.currentUser?.uid!==user.uid)throw Error('Log masuk semula.');
+  if(confirm.value!=='PADAM')throw Error('Taip PADAM untuk mengesahkan.');
+  if(!validPin(password.value))throw Error('Masukkan PIN 6 digit anda sendiri.');
   const caller=auth.currentUser;
   try{await sdk.reauthenticateWithCredential(caller,sdk.EmailAuthProvider.credential(caller.email,password.value))}
-  catch{throw Error('Admin verification failed. Please sign in again.')}
+  catch{throw Error('Pengesahan pentadbir gagal. Log masuk semula.')}
   finally{password.value=''}
   if(!modal.open||!p.contains(confirm))return;
   await cloud.removeStaff(x.id);
-  if(cloud&&admin){showStaff();toast('Staff login permanently deleted')}
+  if(cloud&&admin){showStaff();toast('Akaun staf dipadam secara kekal')}
  },'wide danger');
- action(p,'Back to Manage Staff',showStaff,'wide')
+ action(p,'Kembali ke pengurusan staf',showStaff,'wide')
 }
 
 function staffLabel(){
- $('staffLabel').textContent='Staff';
- $('staff').title=admin&&cloud?'Manage Staff':'Staff';
+ $('staffLabel').textContent='Staf';
+ $('staff').title=admin&&cloud?'Urus staf':'Staf';
  $('waiting').textContent=''
 }
 function newTeamCode(previous=''){
@@ -473,36 +484,36 @@ async function showCode(invitedName=''){
   });
   doc=await sdk.getDocFromServer(r)
  }
- const code=doc.data().code,p=open('Team code');
- p.append(el('p','Share privately with staff for registration. Regular sign-in only needs a name and PIN.'),el('h2',code));
+ const code=doc.data().code,p=open('Kod pasukan');
+ p.append(el('p','Kongsi kod ini secara peribadi dengan staf untuk pendaftaran. Selepas mendaftar, gunakan nama dan PIN untuk log masuk.'),el('h2',code));
  const invite=new URL('https://bila-cuti.web.app/');invite.searchParams.set('join',code);
  if(invitedName){
   invite.hash=new URLSearchParams({name:invitedName}).toString();
-  p.append(el('p','Registration for '+invitedName+' · Send this link privately so they can choose their own PIN.'));
+  p.append(el('p','Pendaftaran untuk '+invitedName+' · Kongsi pautan ini secara peribadi supaya staf boleh menetapkan PIN sendiri.'));
  }
- action(p,'Share team link',async()=>{if(navigator.share){try{await navigator.share({title:'Bila Cuti?',url:invite.href})}catch(e){if(e.name!=='AbortError')throw e}}else{await navigator.clipboard.writeText(invite.href);$('error').textContent='Invitation link copied'}});
- action(p,'Copy invitation link',async()=>{await navigator.clipboard.writeText(invite.href);$('error').textContent='Invitation link copied'},'wide');
- action(p,'Copy code',async()=>{await navigator.clipboard.writeText(code);$('error').textContent='Copied'},'wide');
- action(p,code.length!==6?'Change to 6 characters':'Change code',()=>confirmBox('Change team code?','A new 6-character code will replace the old one for registration. Current members keep access.','Change code',async()=>{
-  try{await sdk.setDoc(r,{code:newTeamCode(code)})}catch(e){if(e.code==='permission-denied')throw Error('Publish the updated Firestore rules before changing the team code.');throw e}await showCode()
+ action(p,'Kongsi pautan pasukan',async()=>{if(navigator.share){try{await navigator.share({title:'CBRNE ZON1',url:invite.href})}catch(e){if(e.name!=='AbortError')throw e}}else{await navigator.clipboard.writeText(invite.href);$('error').textContent='Pautan jemputan disalin'}});
+ action(p,'Salin pautan jemputan',async()=>{await navigator.clipboard.writeText(invite.href);$('error').textContent='Pautan jemputan disalin'},'wide');
+ action(p,'Salin kod',async()=>{await navigator.clipboard.writeText(code);$('error').textContent='Kod disalin'},'wide');
+ action(p,code.length!==6?'Tukar kepada 6 aksara':'Tukar kod',()=>confirmBox('Tukar kod pasukan?','Kod 6 aksara yang baharu akan menggantikan kod lama untuk pendaftaran. Akses ahli sedia ada kekal.','Tukar kod',async()=>{
+  try{await sdk.setDoc(r,{code:newTeamCode(code)})}catch(e){if(e.code==='permission-denied')throw Error('Terbitkan peraturan Firestore terkini sebelum menukar kod pasukan.');throw e}await showCode()
  }),'wide');
- action(p,'Back to staff',showStaff,'wide')
+ action(p,'Kembali ke Staf',showStaff,'wide')
 }
 function promoteStaff(x){
  if(!admin||!cloud||x.role!=='staff'||x.id===user.uid)return;
  const directory=cloud,name=staffLabelName(x);
- const p=open('Make admin?');
- p.append(el('p',name+' will be able to book leave for staff, view leave types, manage the team code, remove staff and promote other staff. Your admin access will stay active.'));
- action(p,'Make admin',async()=>{
-  if(directory!==cloud)throw Error('Your session changed. Reopen Staff.');
+ const p=open('Jadikan pentadbir?');
+ p.append(el('p',name+' boleh menempah cuti bagi pihak staf, melihat jenis cuti, mengurus kod pasukan, memadam staf dan melantik pentadbir lain. Akses pentadbir anda kekal.'));
+ action(p,'Jadikan pentadbir',async()=>{
+  if(directory!==cloud)throw Error('Sesi anda telah berubah. Buka semula menu Staf.');
   try{await directory.promote(x.id,x.name)}
   catch(e){
-   if(e.code==='permission-denied')throw Error('Promotion blocked. Check your admin access and the published Firestore rules.');
+   if(e.code==='permission-denied')throw Error('Pelantikan disekat. Semak akses pentadbir dan peraturan Firestore yang diterbitkan.');
    throw e
   }
-  if(directory===cloud){showStaff();toast(name+' is now an admin.')}
+  if(directory===cloud){showStaff();toast(name+' kini pentadbir.')}
  });
- action(p,'Cancel',showStaff,'wide')
+ action(p,'Batal',showStaff,'wide')
 }
 // Directory display only. Keep the full team for access checks and leave records.
 function directoryMembers(){
@@ -510,43 +521,43 @@ function directoryMembers(){
 }
 function addStaff(){
  if(!cloud||!admin)return;
- const session=cloud,p=open('Add staff');
- const input=field(p,'Staff name','text','');
+ const session=cloud,p=open('Tambah staf');
+ const input=field(p,'Nama staf','text','');
  input.style.textTransform='uppercase';input.maxLength=60;
- p.append(el('small','Save a name for bookings now. Send an invitation when they are ready to set their PIN.'));
+ p.append(el('small','Simpan nama untuk tempahan sekarang. Hantar jemputan apabila staf bersedia menetapkan PIN.'));
  function name(){
-  if(session!==cloud||!admin)throw Error('Reopen Staff.');
+  if(session!==cloud||!admin)throw Error('Buka semula menu Staf.');
   const value=staffKey(input.value);
-  if(!value||value.length>60)throw Error('Enter a staff name.');
-  if([...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===value))throw Error('This name is already listed. Open it in Staff.');
+  if(!value||value.length>60)throw Error('Masukkan nama staf.');
+  if([...team,...offlineProfiles()].some(v=>v.role!=='deleted'&&staffKey(v.name)===value))throw Error('Nama sudah disenaraikan. Buka profil dalam menu Staf.');
   return value
  }
- action(p,'Save staff',async()=>{
+ action(p,'Simpan staf',async()=>{
   const value=name();
   try{await session.addProfile(value)}catch(e){
-   if(e.code==='permission-denied')throw Error('Publish the staff profile rule to save a name alone. You can still book leave now or invite them.');
+   if(e.code==='permission-denied')throw Error('Terbitkan peraturan profil staf untuk menyimpan nama sahaja. Anda masih boleh menempah cuti atau menghantar jemputan.');
    throw e
   }
-  if(cloud===session){showStaff();toast(value+' added. No login created yet.')}
+  if(cloud===session){showStaff();toast(value+' ditambah. Akaun belum diwujudkan.')}
  });
- action(p,'Book leave now',()=>book(false,'new',name()),'wide');
- action(p,'Invite to register',()=>showCode(name()),'wide');
- action(p,'Back to staff',showStaff,'wide')
+ action(p,'Tempah cuti sekarang',()=>book(false,'new',name()),'wide');
+ action(p,'Jemput untuk mendaftar',()=>showCode(name()),'wide');
+ action(p,'Kembali ke Staf',showStaff,'wide')
 }
 let refreshDirectory;
 function showStaff(){
  const manager=!!cloud&&admin;
  if(!cloud)return;
- const p=open(manager?'Manage Staff':'Staff directory');
+ const p=open(manager?'Urus staf':'Direktori staf');
  if(cloud&&!manager){
-  directoryMembers().filter(x=>['staff','admin'].includes(x.role)).forEach(x=>p.append(el('p',x.name+' · '+(x.role==='admin'?'Admin':'Staff'))));
+  directoryMembers().filter(x=>['staff','admin'].includes(x.role)).forEach(x=>p.append(el('p',x.name+' · '+(x.role==='admin'?'Pentadbir':'Staf'))));
   return
  }
- action(p,'＋ Add staff',addStaff,'primary wide');
- action(p,'Record existing leave',()=>book(true),'wide');
- action(p,'Team code',showCode,'wide');
- const stats=el('small','','stats'),search=field(p,'Search staff','search','');
- search.placeholder='Enter a name';
+ action(p,'＋ Tambah staf',addStaff,'primary wide');
+ action(p,'Rekod cuti sedia ada',()=>book(true),'wide');
+ action(p,'Kod pasukan',showCode,'wide');
+ const stats=el('small','','stats'),search=field(p,'Cari staf','search','');
+ search.placeholder='Masukkan nama';
  const list=el('div','','members');
  p.append(stats,list);
  function draw(){
@@ -554,45 +565,45 @@ function showStaff(){
   list.replaceChildren();
   const rows=[...offlineProfiles(),...directoryMembers().filter(x=>x.role!=='unregistered'&&!(x.role==='deleted'&&x.authDeleted===true))];
   const waiting=rows.filter(x=>['pending','unregistered'].includes(x.role)).length;
-  stats.textContent=manager?waiting+' not joined · '+rows.filter(x=>x.role==='staff').length+' staff · '+rows.filter(x=>x.role==='admin').length+' admin':'Local profiles';
+  stats.textContent=manager?waiting+' belum menyertai · '+rows.filter(x=>x.role==='staff').length+' staf · '+rows.filter(x=>x.role==='admin').length+' pentadbir':'Profil setempat';
   rows.sort((a,b)=>Number(b.role==='pending')-Number(a.role==='pending')||a.name.localeCompare(b.name));
   for(const x of rows){
    if(!x.name.toUpperCase().includes(search.value.trim().toUpperCase()))continue;
    const d=el('details','','member'),summary=el('summary',''),body=el('div','','memberBody');
    d.memberId=x.id;d.open=openIds.has(x.id);
-   const pending=x.role==='pending',label=({unregistered:'Not registered',pending:'Not joined',admin:'Admin',staff:'Active',sample:'Local'})[x.role]||'Inactive';
+   const pending=x.role==='pending',label=({unregistered:'Belum berdaftar',pending:'Belum menyertai',admin:'Pentadbir',staff:'Aktif',sample:'Setempat'})[x.role]||'Tidak aktif';
    summary.append(el('span',x.name.slice(0,2),'avatar'),el('b',staffLabelName(x),'flex'),el('span',label,'chip '+(pending?'Pending':x.role==='staff'?'Approved':'neutral')));
    d.append(summary,body);list.append(d);
    if(manager){
-    body.append(el('b',x.role==='unregistered'?'Staff profile · No login':pending?'Sign in and enter team code':x.role==='admin'?'Active administrator':x.role==='staff'?'Active staff':'Inactive account'));
+    body.append(el('b',x.role==='unregistered'?'Profil staf · Belum ada akaun':pending?'Log masuk dan masukkan kod pasukan':x.role==='admin'?'Pentadbir aktif':x.role==='staff'?'Staf aktif':'Akaun tidak aktif'));
 
     if(['staff','unregistered'].includes(x.role)||x.id===user.uid){
-     action(body,'Book leave',()=>book(false,x.id),'primary wide');
-     action(body,'Record existing leave',()=>book(true,x.id),'wide')
+     action(body,'Tempah cuti',()=>book(false,x.id),'primary wide');
+     action(body,'Rekod cuti sedia ada',()=>book(true,x.id),'wide')
     }
-    if(x.role==='staff'&&x.id!==user.uid)action(body,'Make admin',()=>promoteStaff(x),'wide');
-    if(['staff','pending','removing','deleted'].includes(x.role)&&x.id!==user.uid)action(body,['removing','deleted'].includes(x.role)?'Retry deletion':'Delete staff',()=>deleteStaff(x),'wide danger');
+    if(x.role==='staff'&&x.id!==user.uid)action(body,'Jadikan pentadbir',()=>promoteStaff(x),'wide');
+    if(['staff','pending','removing','deleted'].includes(x.role)&&x.id!==user.uid)action(body,['removing','deleted'].includes(x.role)?'Cuba padam semula':'Padam staf',()=>deleteStaff(x),'wide danger');
     if(pending)continue;
     if(x.role==='unregistered'){
-     action(body,'Invite to register',()=>showCode(x.name),'wide');
-     if(!bookings.some(b=>b.uid===x.id))action(body,'Remove name',()=>confirmBox('Remove name?',x.name+' will be removed from the booking list.','Remove name',async()=>{
+     action(body,'Jemput untuk mendaftar',()=>showCode(x.name),'wide');
+     if(!bookings.some(b=>b.uid===x.id))action(body,'Buang nama',()=>confirmBox('Buang nama?',x.name+' akan dikeluarkan daripada senarai tempahan.','Buang nama',async()=>{
       await cloud.removeProfile(x.id);showStaff()
      }),'wide danger')
     }
    }
    const records=bookings.filter(v=>manager?v.uid===x.id:v.name===x.name);
-   body.append(el('small',records.filter(v=>v.status==='Approved').length+' bookings'));
-   if(records.length)action(body,'View bookings',()=>{
-    const page=open(x.name);action(page,'Back to staff',showStaff,'wide');records.forEach(v=>card(page,v,x.role!=='unregistered'))
+   body.append(el('small',records.filter(v=>v.status==='Approved').length+' tempahan'));
+   if(records.length)action(body,'Lihat tempahan',()=>{
+    const page=open(x.name);action(page,'Kembali ke Staf',showStaff,'wide');records.forEach(v=>card(page,v,x.role!=='unregistered'))
    },'wide')
   }
-  if(!list.children.length)list.append(el('p','No matching names.'))
+  if(!list.children.length)list.append(el('p','Tiada nama yang sepadan.'))
  }
  search.oninput=draw;draw();
  refreshDirectory=()=>{if(modal.open&&search.isConnected)draw()};
 }
 $('staff').onclick=showStaff;
-$('mine').onclick=()=>{let p=open('My Cuti');bookings.filter(own).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p','No bookings yet.'))};
+$('mine').onclick=()=>{let p=open('Cuti Saya');bookings.filter(own).forEach(x=>card(p,x));if(!p.children.length)p.append(el('p','Belum ada tempahan.'))};
 $('bell').onclick=inbox;$('book').onclick=book;
 $('close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target!==modal||!e.detail)return;const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()};
 for(let [id,step] of [['prev',-1],['next',1]])$(id).onclick=()=>{let d=new Date(selected+'T12:00');selected=key(new Date(d.getFullYear(),d.getMonth()+step,1));render()};
@@ -608,32 +619,32 @@ function pinField(p,label,fresh=false){
 function changeMine(){
  const account=auth.currentUser;
  if(!account||account.uid!==user?.uid)return;
- const p=open('Change my PIN');
- const old=pinField(p,'Current PIN');
- const next=pinField(p,'New 6-digit PIN',true),again=pinField(p,'Confirm new PIN',true);
- action(p,'Save changes',async()=>{
+ const p=open('Tukar PIN saya');
+ const old=pinField(p,'PIN semasa');
+ const next=pinField(p,'PIN baharu 6 digit',true),again=pinField(p,'Sahkan PIN baharu',true);
+ action(p,'Simpan perubahan',async()=>{
   const value=next.value;
-  if(!validPin(old.value))throw Error('Check your current sign-in details.');
-  if(!validPin(value))throw Error('Enter exactly six digits.');
-  if(value===old.value)throw Error('Choose a different PIN.');
-  if(value!==again.value)throw Error('The PINs do not match.');
+  if(!validPin(old.value))throw Error('Semak maklumat log masuk semasa.');
+  if(!validPin(value))throw Error('Masukkan tepat 6 digit.');
+  if(value===old.value)throw Error('Pilih PIN yang berbeza.');
+  if(value!==again.value)throw Error('PIN tidak sepadan.');
   try{
    await sdk.reauthenticateWithCredential(account,sdk.EmailAuthProvider.credential(account.email,old.value));
    if(!modal.open||!p.contains(old)||auth.currentUser?.uid!==account.uid)return;
    await sdk.updatePassword(account,value);
-   modal.close();toast('Sign-in details updated')
-  }catch{throw Error('Could not confirm the change. Check your current sign-in details and connection.')}
+   modal.close();toast('Maklumat log masuk dikemas kini')
+  }catch{throw Error('Perubahan tidak dapat disahkan. Semak maklumat log masuk dan sambungan anda.')}
   finally{old.value=next.value=again.value=''}
  });
 }
 $('more').onclick=()=>{
- let p=open('More');
+ let p=open('Lagi');
 
- action(p,'Change my PIN',()=>changeMine());
- action(p,'Sign out',logout,'wide');
- const help=el('p','Use the browser menu to install or add to your home screen.');
+ action(p,'Tukar PIN saya',()=>changeMine());
+ action(p,'Log keluar',logout,'wide');
+ const help=el('p','Gunakan menu pelayar untuk memasang aplikasi atau menambahkannya ke skrin utama.');
  help.id='install-help';help.hidden=true;
- const installButton=action(p,'Install app',async()=>{
+ const installButton=action(p,'Pasang aplikasi',async()=>{
   const prompt=installPrompt;
   if(!prompt){help.hidden=false;return}
   installPrompt=null;
@@ -660,20 +671,20 @@ async function logout(){
 const inviteCode=(()=>{const code=(new URLSearchParams(location.search).get('join')||'').trim().toUpperCase();return /^[A-Z0-9]{6}$/.test(code)?code:''})();
 function login(register){
  const p=$('signin');p.replaceChildren();$('frontError').textContent='';
- p.append(el('h2',register?'Register':'Sign in'));
- const n=field(p,'Name','text',register?(inviteCode?(new URLSearchParams((location.hash||'').slice(1)).get('name')||'').slice(0,60):''):localStorage.bcAlias||'');
+ p.append(el('h2',register?'Daftar':'Log masuk'));
+ const n=field(p,'Nama','text',register?(inviteCode?(new URLSearchParams((location.hash||'').slice(1)).get('name')||'').slice(0,60):''):localStorage.bcAlias||'');
  n.style.textTransform='uppercase';n.autocomplete='username';
- const pin=pinField(p,'6-digit PIN',register);
- const repeat=register?pinField(p,'Confirm PIN',true):null;
- const join=register?field(p,'Team code','text',inviteCode):null;
- if(join){join.placeholder='6-character team code';join.autocomplete='off'}
- const button=action(p,register?'Register':'Sign in',async()=>{
+ const pin=pinField(p,'PIN 6 digit',register);
+ const repeat=register?pinField(p,'Sahkan PIN',true):null;
+ const join=register?field(p,'Kod pasukan','text',inviteCode):null;
+ if(join){join.placeholder='Kod pasukan 6 aksara';join.autocomplete='off'}
+ const button=action(p,register?'Daftar':'Log masuk',async()=>{
   const name=n.value.trim().replace(/\s+/g,' ').toUpperCase(),pass=pin.value;
-  if(!name||name.length>60)throw Error('Enter your name.');
-  if(!validPin(pass))throw Error('Enter exactly six digits.');
-  if(repeat&&pass!==repeat.value)throw Error('The PINs do not match. Re-enter the same six digits.');
-  if(join&&!join.value.trim())throw Error('Enter the team code from Staff.');
-  $('frontError').textContent='Connecting…';
+  if(!name||name.length>60)throw Error('Masukkan nama anda.');
+  if(!validPin(pass))throw Error('Masukkan tepat 6 digit.');
+  if(repeat&&pass!==repeat.value)throw Error('PIN tidak sepadan. Masukkan semula 6 digit yang sama.');
+  if(join&&!join.value.trim())throw Error('Masukkan kod pasukan daripada menu Staf.');
+  $('frontError').textContent='Sedang menyambung…';
   await init();
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(name));
   const email=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')+'@staff.bila-cuti.invalid';
@@ -683,21 +694,21 @@ function login(register){
    $('frontError').textContent='';await connect(credential.user,name,join?.value)
   }catch(e){
    pin.value='';if(repeat)repeat.value='';
-   if(e.code==='auth/password-does-not-meet-requirements'||e.code==='auth/weak-password')throw Error('Firebase declined this PIN. Try a different PIN or check the project sign-in policy.');
-   if(e.code==='auth/email-already-in-use')throw Error('This name is already registered. Sign in instead.');
-   throw Error(e.code==='permission-denied'?'Team access blocked. Check Firestore rules.':e.code==='auth/too-many-requests'?'Too many attempts. Try again later.':'Check the name, PIN and connection.')
+   if(e.code==='auth/password-does-not-meet-requirements'||e.code==='auth/weak-password')throw Error('Firebase menolak PIN ini. Cuba PIN lain atau semak dasar log masuk projek.');
+   if(e.code==='auth/email-already-in-use')throw Error('Nama ini sudah berdaftar. Sila log masuk.');
+   throw Error(e.code==='permission-denied'?'Akses pasukan disekat. Semak peraturan Firestore.':e.code==='auth/too-many-requests'?'Terlalu banyak percubaan. Cuba sebentar lagi.':'Semak nama, PIN dan sambungan anda.')
   }
  });
  if(!register){
   const normalize=pin.oninput;
   pin.oninput=()=>{normalize();if(validPin(pin.value)&&n.value.trim())button.click()};
-  action(p,'Register new staff',()=>login(true),'wide')
- }else action(p,'Back to sign-in',()=>login(false),'wide')
+  action(p,'Daftar staf baharu',()=>login(true),'wide')
+ }else action(p,'Kembali ke log masuk',()=>login(false),'wide')
 }
 async function connect(account,name,code){
  const uid=account.uid,member=ref('bcMembers',uid),snap=await sdk.getDocFromServer(member);
  let profile=snap.data();
- if(['deleted','removing'].includes(profile?.role)){await logout();$('frontError').textContent='Account is no longer active.';return}
+ if(['deleted','removing'].includes(profile?.role)){await logout();$('frontError').textContent='Akaun tidak lagi aktif.';return}
  if(!snap.exists()||profile?.role==='pending'){
   if(code){
    try{
@@ -708,11 +719,11 @@ async function connect(account,name,code){
    }catch{code=null}
   }
   if(!code){
-   const p=open('Join the team');
-   p.append(el('p','Your sign-in is saved. Enter the current team code. If it fails, check the code and published rules.'));
-   const input=field(p,'Team code','text',inviteCode);
-   action(p,'Join now',async()=>{if(!input.value.trim())throw Error('Enter your team code.');await connect(account,name,input.value)});
-   action(p,'Back to sign-in',logout,'wide');return
+   const p=open('Sertai pasukan');
+   p.append(el('p','Maklumat log masuk anda telah disimpan. Masukkan kod pasukan semasa. Jika gagal, semak kod dan peraturan yang diterbitkan.'));
+   const input=field(p,'Kod pasukan','text',inviteCode);
+   action(p,'Sertai sekarang',async()=>{if(!input.value.trim())throw Error('Masukkan kod pasukan anda.');await connect(account,name,input.value)});
+   action(p,'Kembali ke log masuk',logout,'wide');return
   }
  }
  if(!['staff','admin'].includes(profile.role)){await logout();return}
@@ -731,7 +742,7 @@ async function connect(account,name,code){
      if(current?.status==='Pending')tx.update(booking,{status:'Approved',by:uid})
     })
    }catch(e){
-    if(user?.uid===uid)toast('Unable to update an older booking. Reopen the app online to retry.');
+    if(user?.uid===uid)toast('Tempahan lama gagal dikemas kini. Buka semula aplikasi dalam talian untuk mencuba lagi.');
     return
    }finally{converting.delete(row.id)}
   }
@@ -740,29 +751,29 @@ async function connect(account,name,code){
   let list=data.map(x=>({...x,type:details[x.id]}));
   if(!ready){bookings=list;render();ready=true}else update(list)
  }
- const failed=()=>{logout();$('frontError').textContent='Connection or access changed. Sign in again.'};
+ const failed=()=>{logout();$('frontError').textContent='Sambungan atau akses berubah. Log masuk semula.'};
  const watch=(q,fn)=>stops.push(sdk.onSnapshot(q,{includeMetadataChanges:true},s=>{if(!s.metadata.hasPendingWrites)fn(s)},failed));
  cloud={
   async addProfile(name){
-   if(profile.role!=='admin'||auth.currentUser?.uid!==uid)throw Error('Admin access required.');
+   if(profile.role!=='admin'||auth.currentUser?.uid!==uid)throw Error('Akses pentadbir diperlukan.');
    await sdk.setDoc(ref('bcMembers','pre_'+crypto.randomUUID()),{name,role:'unregistered'})
   },
   async removeProfile(id){
-   if(profile.role!=='admin'||auth.currentUser?.uid!==uid||!id.startsWith('pre_'))throw Error('Admin access required.');
-   if((await this.current(id)).length)throw Error('Link or review the bookings first.');
+   if(profile.role!=='admin'||auth.currentUser?.uid!==uid||!id.startsWith('pre_'))throw Error('Akses pentadbir diperlukan.');
+   if((await this.current(id)).length)throw Error('Pautkan atau semak tempahan dahulu.');
    await sdk.deleteDoc(ref('bcMembers',id))
   },
   async promote(id,name){
-   if(profile.role!=='admin'||id===uid||auth.currentUser?.uid!==uid)throw Error('Admin access required.');
+   if(profile.role!=='admin'||id===uid||auth.currentUser?.uid!==uid)throw Error('Akses pentadbir diperlukan.');
    const target=ref('bcMembers',id);
    await sdk.runTransaction(db,async tx=>{
     const person=(await tx.get(target)).data();
-    if(person?.role!=='staff'||person.name!==name)throw Error('Staff details changed. Reopen Staff and check the account.');
+    if(person?.role!=='staff'||person.name!==name)throw Error('Maklumat staf telah berubah. Buka semula menu Staf dan semak akaun.');
     tx.update(target,{role:'admin'})
    })
   },
   async removeStaff(id){
-   if(profile.role!=='admin'||id===uid)throw Error('Admin access required.');
+   if(profile.role!=='admin'||id===uid)throw Error('Akses pentadbir diperlukan.');
    const memberRef=ref('bcMembers',id);
    const existing=await sdk.getDocFromServer(memberRef);
    if(existing.data()?.role==='deleted'&&existing.data()?.authDeleted===true)return;
@@ -770,7 +781,7 @@ async function connect(account,name,code){
    const cutoff=today(),prior=shiftDate(cutoff,-1);
    await sdk.runTransaction(db,async tx=>{
     const m=await tx.get(memberRef);
-    if(!['pending','staff','removing'].includes(m.data()?.role))throw Error('Cannot remove this account.');
+    if(!['pending','staff','removing'].includes(m.data()?.role))throw Error('Akaun ini tidak boleh dipadam.');
     tx.update(memberRef,{role:'removing'})
    });
    const results=await sdk.getDocsFromServer(sdk.query(sdk.collection(db,'bcLeave'),sdk.where('uid','==',id)));
@@ -788,16 +799,16 @@ async function connect(account,name,code){
     const token=await auth.currentUser.getIdToken(true);
     const response=await fetch('https://bila-cuti-api.nurshaidah46.workers.dev/delete-staff',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({uid:id})});
     const result=await response.json();
-    if(!response.ok)throw Error('HTTP '+response.status+': '+(result.message||'Backend rejected deletion'));
-    if(result.authDeleted!==true||result.uid!==id)throw Error('Update the Cloudflare Worker to verify the deleted login.');
-   }catch(e){throw Error('Team access removed. Login deletion not confirmed: '+e.message)}
-   try{await sdk.updateDoc(memberRef,{authDeleted:true})}catch(e){throw Error('Login deletion confirmed, but the old profile could not be archived. Publish the updated Firestore rules, then retry deletion.');}
+    if(!response.ok)throw Error('HTTP '+response.status+': '+('Pelayan menolak permintaan untuk memadam akaun'));
+    if(result.authDeleted!==true||result.uid!==id)throw Error('Kemas kini Cloudflare Worker untuk mengesahkan pemadaman akaun.');
+   }catch(e){throw Error('Akses pasukan telah ditamatkan. Pemadaman akaun belum disahkan. '+mesej(e))}
+   try{await sdk.updateDoc(memberRef,{authDeleted:true})}catch(e){throw Error('Akaun telah dipadam tetapi profil lama gagal diarkibkan. Terbitkan peraturan Firestore terkini dan cuba padam semula.');}
 
   },
   async link(x,person){
-   if(profile.role!=='admin'||!x.uid.startsWith('pre_'))throw Error('Admin access required.');
+   if(profile.role!=='admin'||!x.uid.startsWith('pre_'))throw Error('Akses pentadbir diperlukan.');
    const others=await this.current(person.id);
-   if(others.some(v=>v.status!=='Rejected'&&overlaps(x,v)))throw Error('This account already has leave on these dates. Review the overlap before linking.');
+   if(others.some(v=>v.status!=='Rejected'&&overlaps(x,v)))throw Error('Akaun ini sudah mempunyai cuti pada tarikh tersebut. Semak pertindihan sebelum memautkan tempahan.');
    const b=sdk.writeBatch(db);
    b.update(ref('bcLeave',x.id),{uid:person.id,name:person.name});
    b.update(ref('bcTypes',x.id),{uid:person.id});
@@ -836,24 +847,25 @@ async function connect(account,name,code){
   if(currentRole!==profile.role){
    if(s.metadata.fromCache)return;
    if(profile.role==='staff'&&currentRole==='admin'){
-    logout();$('frontError').textContent='You are now an admin. Sign in again with your usual PIN.';return
+    logout();$('frontError').textContent='Anda kini pentadbir. Log masuk semula dengan PIN yang sama.';return
    }
    return failed()
   }
   people=team.filter(x=>x.role!=='pending').map(x=>x.name);staffLabel();refreshDirectory?.();refreshBook?.();
  });
  watch(sdk.query(sdk.collection(db,'bcLeave'),sdk.orderBy('created','desc')),s=>{
-  connection=s.metadata.fromCache?' · Offline':' · Live';data=s.docs.map(d=>({...d.data(),id:d.id}));merge();
+  connection=s.metadata.fromCache?' · Luar talian':' · Dalam talian';data=s.docs.map(d=>({...d.data(),id:d.id}));merge();
   if(profile.role==='admin'&&!s.metadata.fromCache)approveLegacy(data);
-  $('mode').textContent=(admin?'Admin':'Staff')+(s.metadata.fromCache?' · Offline':' · Live')
+  $('mode').textContent=(admin?'Pentadbir':'Staf')+(s.metadata.fromCache?' · Luar talian':' · Dalam talian')
  });
  stops.push(sdk.onAuthStateChanged(auth,a=>{if(a?.uid!==uid)failed()}))
 }
 
 if(localStorage.bcTeam){
- $('signin').append(el('p','Restoring your session…'));
- init().then(()=>auth.currentUser?connect(auth.currentUser,localStorage.bcAlias):logout()).catch(()=>{login(false);$('frontError').textContent='Unable to restore your session. Please sign in again.'})
+ $('signin').append(el('p','Memulihkan sesi…'));
+ init().then(()=>auth.currentUser?connect(auth.currentUser,localStorage.bcAlias):logout()).catch(()=>{login(false);$('frontError').textContent='Sesi tidak dapat dipulihkan. Log masuk semula.'})
 }else login(!!inviteCode);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(console.error);
 </script></html>
+
 

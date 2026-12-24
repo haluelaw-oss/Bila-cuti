@@ -1,1 +1,28 @@
-{"name":"Bila Cuti?","short_name":"Bila Cuti","start_url":"./","scope":"./","display":"standalone","background_color":"#F5F8FC","theme_color":"#172554","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "name": "CBRNE ZON1",
+  "short_name": "CBRNE ZON1",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F8FC",
+  "theme_color": "#172554",
+  "icons": [
+    {
+      "src": "zon1-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "zon1-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon.svg?v=4",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "ms"
+}

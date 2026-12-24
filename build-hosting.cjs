@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const output = path.join(__dirname, 'build-bila-cuti');
-const assets = ['icon.svg', 'manifest.webmanifest', 'share.png', 'sw.js'];
+const assets = ['icon.svg', 'zon1-192.png', 'zon1-512.png', 'manifest.webmanifest', 'share.png', 'sw.js'];
 let html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8')
   .replaceAll('https://haluelaw-oss.github.io/Bila-cuti/', 'https://bila-cuti.web.app/');
 if (!html.includes('property="og:url" content="https://bila-cuti.web.app/"') ||
@@ -49,5 +49,6 @@ function chunk(type,data){
 }
 const ihdr=Buffer.from(png.subarray(16,29));ihdr.writeUInt32BE(size,0);ihdr.writeUInt32BE(size,4);
 fs.writeFileSync(path.join(output,'share.png'),Buffer.concat([png.subarray(0,8),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(small)),chunk('IEND',Buffer.alloc(0))]));
-html=html.replace(/(property="og:image:(?:width|height)" content=")512/g,(_,prefix)=>prefix+'128').replaceAll('https://bila-cuti.web.app/share.png','https://bila-cuti.web.app/share.png?v=3');
+html=html.replace(/(property="og:image:(?:width|height)" content=")512/g,(_,prefix)=>prefix+'128').replaceAll('https://bila-cuti.web.app/share.png','https://bila-cuti.web.app/share.png?v=4');
 fs.writeFileSync(path.join(output, 'index.html'), html);
+
